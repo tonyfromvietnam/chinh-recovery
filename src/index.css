@@ -77,6 +77,47 @@ h2 {
   box-shadow: inset 0 1px 0 var(--tile-hi), 0 1px 0 var(--tile-lo);
 }
 
+/* M12 minimal surface: rounder cards with a soft shadow, handwriting for personal touches */
+.m12-card {
+  border-radius: 20px;
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--edge));
+  box-shadow: inset 0 1px 0 var(--tile-hi), 0 10px 28px -18px rgba(0, 0, 0, 0.35);
+}
+.font-hand {
+  font-family: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+}
+.sticky-note {
+  transform: rotate(-1.5deg);
+  background: #fdf6c9;
+  color: #4a3f1a;
+  border-radius: 3px;
+  box-shadow: 0 10px 22px -12px rgba(60, 45, 0, 0.45);
+}
+.sticky-note::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 72px;
+  height: 18px;
+  transform: translateX(-50%) rotate(1deg);
+  background: rgba(255, 255, 255, 0.55);
+  border-left: 1px dashed rgba(0, 0, 0, 0.08);
+  border-right: 1px dashed rgba(0, 0, 0, 0.08);
+}
+.live-dot {
+  animation: live-pulse 2s ease-in-out infinite;
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+  .sticky-note { transform: none; }
+}
+
 /* Theme switch: the new palette spreads out in a circle from the swatch that was tapped */
 ::view-transition-old(root),
 ::view-transition-new(root) {

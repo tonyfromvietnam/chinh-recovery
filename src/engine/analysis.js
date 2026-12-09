@@ -2,13 +2,14 @@
    Pure functions over history. Every conclusion states its number and waits for its gate:
    tags need 8 days with and 8 without (the M5 rule), drivers need 14 pairs, the predictive
    check needs 20 logged sessions. Missing data is unknown, never 0 and never "no". */
-import { isNum, mean, stdev, median, round1, shiftKey, toMin, fromMin, eveningMin, isHHMM, welch, spearman, clamp } from "./util.js";
+import { isNum, mean, stdev, median, round1, shiftKey, toMin, fromMin, eveningMin, isHHMM, welch, spearman, clamp, linregress } from "./util.js";
 import { usableForLearning } from "./confidence.js";
 import { busyMinutes } from "./calendar.js";
 import { hrLoad } from "./strap.js";
 import { exerciseById, targetReps } from "./exercises.js";
+import { TARGETS } from "./brief.js";
 import { baselineMap, outcomeAfter, OUTCOMES, LEARNING } from "./learning.js";
-import { calculateRecovery } from "../engine.js";
+import { calculateRecovery, computeBaselines, measuredScoreParts } from "../engine.js";
 
 export const ANALYSIS = {
   windowDays: 90,
@@ -38,6 +39,12 @@ export const ANALYSIS = {
   predictiveMinSessions: 20,
   auditMinPerType: 10,
   digestMaxFindings: 5,
+  forecastMinNights: 7, // nights with sleep + HRV before tomorrow can be forecast
+  forecastSolidNights: 21, // below this the forecast is labelled preliminary
+  forecastMinRangeHalf: 2, // score range is at least this wide either side
+  forecastHrvRange: [15, 220],
+  forecastRhrRange: [35, 95],
+  forecastSleepRangeH: [3, 12],
 };
 
 const byDateMap = (history) => new Map(history.map((h) => [h.date, h]));
@@ -482,6 +489,65 @@ export function weeklyDigest(history, today, { bmap = null, sleepNeedH = null } 
   return { findings: findings.slice(0, ANALYSIS.digestMaxFindings), progress, generatedFor: today };
 }
 
+/* ---------- Forecast (M12): tomorrow morning from tonight's bedtime ----------
+   Least-squares lines of HRV and resting HR on sleep hours, fitted on the owner's own nights.
+   Tomorrow's score uses the measured-parts scoring (sleep + HRV/RHR, as in M10.1) against
+   tomorrow's baselines, so a forecast is scored exactly like an estimated past day. The score
+   range comes from the HRV fit's residual spread. Below the gate it reports progress only. */
+export function sleepRegression(history, today) {
+  const nights = history.filter((h) => h.date <= today && h.date > shiftKey(today, -ANALYSIS.windowDays) && usableForLearning(h));
+  const fit = (key, ok) => {
+    const pairs = nights.filter((h) => isNum(h.sleepHours) && ok(h));
+    const xs = pairs.map((h) => h.sleepHours), ys = pairs.map((h) => h[key]);
+    const reg = linregress(xs, ys);
+    return reg ? { ...reg, slope: round1(reg.slope * 100) / 100, r: round1(reg.r * 100) / 100 } : null;
+  };
+  return {
+    hrv: fit("hrv", (h) => h.hrv > 0),
+    rhr: fit("rhr", (h) => isNum(h.rhr)),
+    nights: nights.filter((h) => isNum(h.sleepHours) && h.hrv > 0).length,
+  };
+}
+
+export function forecastTomorrow(history, today, { bedtimeMin = null, wakeMin = null, baselines = null, sleepNeedH = null } = {}) {
+  const model = sleepRegression(history, today);
+  const n = model.hrv?.n ?? model.nights;
+  if (!model.hrv || n < ANALYSIS.forecastMinNights) {
+    return { status: "not-enough-data", n, needed: ANALYSIS.forecastMinNights,
+      progress: `${n}/${ANALYSIS.forecastMinNights} nights with sleep and HRV recorded.` };
+  }
+  if (!isNum(bedtimeMin) || !isNum(wakeMin)) {
+    return { status: "not-enough-data", n, needed: ANALYSIS.forecastMinNights, missing: ["bedtime", "wake"],
+      progress: "Tonight's bedtime and tomorrow's wake time are needed." };
+  }
+  const bedE = bedtimeMin < 720 ? bedtimeMin + 1440 : bedtimeMin;
+  const sleepH = clamp((wakeMin + 1440 - bedE - TARGETS.sleepLatencyMin) / 60, ...ANALYSIS.forecastSleepRangeH);
+  const b = baselines || computeBaselines(history, shiftKey(today, 1));
+  const predict = (hrv) => measuredScoreParts(
+    { sleepHours: sleepH, hrv, rhr: rhrPred }, b, sleepNeedH)?.score ?? null;
+  const hrvPred = clamp(model.hrv.intercept + model.hrv.slope * sleepH, ...ANALYSIS.forecastHrvRange);
+  const rhrPred = model.rhr
+    ? clamp(model.rhr.intercept + model.rhr.slope * sleepH, ...ANALYSIS.forecastRhrRange)
+    : b.rhr.mean;
+  const mid = predict(hrvPred);
+  if (mid == null) {
+    return { status: "not-enough-data", n, needed: ANALYSIS.forecastMinNights,
+      progress: "Baselines are not ready yet, so tomorrow cannot be scored." };
+  }
+  const spread = Math.max(model.hrv.residSd, 2);
+  const lo = Math.min(predict(clamp(hrvPred - spread, ...ANALYSIS.forecastHrvRange)) ?? mid, mid - ANALYSIS.forecastMinRangeHalf);
+  const hi = Math.max(predict(clamp(hrvPred + spread, ...ANALYSIS.forecastHrvRange)) ?? mid, mid + ANALYSIS.forecastMinRangeHalf);
+  const band = mid >= 80 ? "heavy" : mid >= 65 ? "moderate" : mid >= 50 ? "light" : "recover";
+  return {
+    status: "ready", n, preliminary: n < ANALYSIS.forecastSolidNights,
+    sleepH: round1(sleepH),
+    hrv: { pred: Math.round(hrvPred), slope: model.hrv.slope, r: model.hrv.r },
+    rhr: { pred: Math.round(rhrPred), slope: model.rhr?.slope ?? null, r: model.rhr?.r ?? null, fromBaseline: !model.rhr },
+    score: { mid, lo: clamp(lo, 0, 100), hi: clamp(hi, 0, 100) },
+    band,
+  };
+}
+
 /* ---------- Everything, for the Analysis view ---------- */
 export function analyseAll(history, today, { sleepNeedH = null } = {}) {
   const bmap = baselineMap(history);
@@ -495,5 +561,6 @@ export function analyseAll(history, today, { sleepNeedH = null } = {}) {
     predictive: predictiveCheck(history, today, { bmap, sleepNeedH }),
     audit: adviceAudit(history, today),
     digest: weeklyDigest(history, today, { bmap, sleepNeedH }),
+    forecastModel: sleepRegression(history, today),
   };
 }

@@ -32,6 +32,7 @@ export * from "./engine/coach.js";
 export * from "./engine/calendar.js";
 export * from "./engine/directives.js";
 export * from "./engine/analysis.js";
+export * from "./engine/liveday.js";
 
 export const SLEEP_TARGET_H = 8;
 export const BASELINE_WINDOW_DAYS = 30;
@@ -195,19 +196,28 @@ export function mergeBackfill(history, days) {
    not zero. Estimated days create no decision record - no decision was made that morning. */
 export const BACKFILL_SCORE = { sleepWeight: 35, autonomicWeight: 35 };
 
-export function scoreBackfilledDay(day, history, opts = {}) {
-  if (!day || isNum(day.score)) return null;
-  if (!(day.hrv > 0) || !isNum(day.rhr) || !isNum(day.sleepHours)) return null;
-  const b = computeBaselines(history, day.date, opts.manual);
-  if (b.source !== "rolling" || !isNum(b.hrv.lnMean) || !isNum(b.rhr.mean)) return null;
-  const need = isNum(opts.sleepNeedH) ? opts.sleepNeedH : SLEEP_TARGET_H;
-  const sleep = clamp01(day.sleepHours / need);
-  const hrvZ = (Math.log(day.hrv) - b.hrv.lnMean) / b.hrv.lnSd;
-  const rhrZ = (day.rhr - b.rhr.mean) / b.rhr.sd;
+/* The two measured score parts (sleep duration, HRV/RHR vs baselines) and the score they make
+   on their own, rescaled to 100. Shared by backfill scoring (M10.1) and the M12 forecast, so a
+   predicted morning is scored exactly like an estimated past day. */
+export function measuredScoreParts({ sleepHours, hrv, rhr }, baselines, sleepNeedH = null) {
+  if (!(hrv > 0) || !isNum(rhr) || !isNum(sleepHours)) return null;
+  if (!baselines || !isNum(baselines.hrv?.lnMean) || !isNum(baselines.rhr?.mean)) return null;
+  const need = isNum(sleepNeedH) ? sleepNeedH : SLEEP_TARGET_H;
+  const sleep = clamp01(sleepHours / need);
+  const hrvZ = (Math.log(hrv) - baselines.hrv.lnMean) / baselines.hrv.lnSd;
+  const rhrZ = (rhr - baselines.rhr.mean) / baselines.rhr.sd;
   const autonomic = clamp01((hrvZ + 1.5) / 2.5) * 0.6 + clamp01((1.5 - rhrZ) / 2.5) * 0.4;
   const { sleepWeight: ws, autonomicWeight: wa } = BACKFILL_SCORE;
-  const score = Math.round(((sleep * ws + autonomic * wa) / (ws + wa)) * 100);
-  return { ...day, score, scoreEstimated: true };
+  return { sleep, autonomic, score: Math.round(((sleep * ws + autonomic * wa) / (ws + wa)) * 100) };
+}
+
+export function scoreBackfilledDay(day, history, opts = {}) {
+  if (!day || isNum(day.score)) return null;
+  const b = computeBaselines(history, day.date, opts.manual);
+  if (b.source !== "rolling") return null;
+  const parts = measuredScoreParts(day, b, opts.sleepNeedH);
+  if (!parts) return null;
+  return { ...day, score: parts.score, scoreEstimated: true };
 }
 
 /* Score every unscored past day that has the readings for it. Returns the same array when

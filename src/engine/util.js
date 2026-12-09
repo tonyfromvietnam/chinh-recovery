@@ -96,6 +96,21 @@ export function welch(a, b) {
   return { diff, ci: [diff - t * se, diff + t * se], df };
 }
 
+/* Least-squares line y = intercept + slope*x, with Pearson r and residual SD. Null when x has no spread. */
+export function linregress(xs, ys) {
+  const n = xs.length;
+  if (n < 3) return null;
+  const mx = mean(xs), my = mean(ys);
+  let sxx = 0, sxy = 0, syy = 0;
+  for (let i = 0; i < n; i++) { sxx += (xs[i] - mx) ** 2; sxy += (xs[i] - mx) * (ys[i] - my); syy += (ys[i] - my) ** 2; }
+  if (!sxx) return null;
+  const slope = sxy / sxx;
+  const intercept = my - slope * mx;
+  const r = syy ? sxy / Math.sqrt(sxx * syy) : 0;
+  const residSd = Math.sqrt(Math.max(0, syy - slope * sxy) / Math.max(1, n - 2));
+  return { slope, intercept, r, residSd, n };
+}
+
 /* Spearman rank correlation */
 export function spearman(xs, ys) {
   const n = xs.length;

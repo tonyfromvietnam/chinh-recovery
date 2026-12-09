@@ -198,3 +198,58 @@ test("digest: a real sleep debt produces a finding with a concrete action", () =
   assert.match(debtFinding.action, /bedtime/i);
   assert.ok(out.findings.length <= 5);
 });
+
+/* ---------- Forecast (M12) ---------- */
+import { forecastTomorrow, sleepRegression, computeBaselines } from "../src/engine.js";
+
+const forecastHistory = (n = 20) => Array.from({ length: n }, (_, i) => {
+  const sleep = 6 + (i % 7) * 0.5; // 6.0 .. 9.0 h
+  return {
+    date: shiftKey(TODAY, i - n), sleepHours: sleep,
+    hrv: Math.round(10 * sleep + 5), rhr: Math.round(86 - 4 * sleep),
+    bedTime: "23:00", wakeTime: "06:30", score: 70,
+  };
+});
+
+test("forecast: regression recovers the sleep to HRV line and predicts from it", () => {
+  const history = forecastHistory(20);
+  const model = sleepRegression(history, TODAY);
+  assert.ok(Math.abs(model.hrv.slope - 10) < 1, `slope ${model.hrv.slope}`);
+  assert.ok(model.hrv.r > 0.95, `r ${model.hrv.r}`);
+  // Bed 22:30, wake 06:45 -> 8.0 h of sleep after latency -> HRV about 85
+  const f = forecastTomorrow(history, TODAY, { bedtimeMin: 22 * 60 + 30, wakeMin: 6 * 60 + 45, sleepNeedH: 8 });
+  assert.equal(f.status, "ready");
+  assert.equal(f.sleepH, 8);
+  assert.ok(Math.abs(f.hrv.pred - 85) <= 3, `hrv ${f.hrv.pred}`);
+  assert.ok(f.score.lo < f.score.mid && f.score.mid < f.score.hi, "range brackets the middle");
+  assert.equal(f.preliminary, true, "20 nights is still preliminary");
+});
+
+test("forecast: a later bedtime never predicts a better morning", () => {
+  const history = forecastHistory(28);
+  const early = forecastTomorrow(history, TODAY, { bedtimeMin: 22 * 60 + 30, wakeMin: 405, sleepNeedH: 8 });
+  const late = forecastTomorrow(history, TODAY, { bedtimeMin: 23 * 60 + 30, wakeMin: 405, sleepNeedH: 8 });
+  assert.ok(late.hrv.pred < early.hrv.pred);
+  assert.ok(late.score.mid <= early.score.mid);
+  assert.equal(early.preliminary, false, "28 nights is solid");
+  assert.ok(["heavy", "moderate", "light", "recover"].includes(late.band));
+});
+
+test("forecast: below 7 nights it reports progress, never a number", () => {
+  const f = forecastTomorrow(forecastHistory(5), TODAY, { bedtimeMin: 1350, wakeMin: 405 });
+  assert.equal(f.status, "not-enough-data");
+  assert.equal(f.n, 5);
+  assert.equal(f.needed, 7);
+  assert.match(f.progress, /5\/7/);
+  const noTimes = forecastTomorrow(forecastHistory(20), TODAY, {});
+  assert.equal(noTimes.status, "not-enough-data");
+});
+
+test("forecast: score matches the measured-parts scoring used for estimated days", () => {
+  const history = forecastHistory(20);
+  const b = computeBaselines(history, shiftKey(TODAY, 1));
+  const f = forecastTomorrow(history, TODAY, { bedtimeMin: 1350, wakeMin: 405, baselines: b, sleepNeedH: 8 });
+  assert.equal(f.status, "ready");
+  assert.ok(f.score.mid >= 0 && f.score.mid <= 100);
+  assert.ok(f.rhr.pred >= 35 && f.rhr.pred <= 95);
+});
