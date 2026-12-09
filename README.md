@@ -23,6 +23,7 @@ Set-up guide for the Shortcut: [docs/APPLE_HEALTH_SHORTCUT.md](docs/APPLE_HEALTH
 - **Day archetype:** High Output (≥ 80%), Balanced Flow (50–79%), Active Restoration (< 50%).
 - **Directions:** each tells you what to do and shows the number that triggered it. Covers HRV drops, raised resting HR, 3-night sleep debt, ankle flares, lower-body soreness, low energy and 3-day falling trends.
 - **Adaptive schedule:** swaps training on low-HRV days, moves wind-down earlier under sleep debt, blocks football on ankle flares.
+- **Calendar-aware plan (M9):** the Shortcut can send today's busy times (never titles) and a football kick-off. Movable blocks shift around meetings, deep work takes the longest free morning block, and a fixture adds the pre-match meal, FIFA 11+ warm-up and recovery dinner unless a stop direction rules football out. London weather adds indoor/outdoor and hydration notes, and a freshness banner warns when the newest data is 2+ days old.
 - **Mobility panel** ranked by stiffness: Knee-to-Wall Pulses, 90/90 Hip Switches, Cossack Squats, World's Greatest Stretch, plus loaded drills on higher-recovery days.
 
 ## Run it
@@ -57,9 +58,13 @@ docs/                  Apple Health Shortcut guide
 - [x] M7 More from the Helio Strap: heart-rate training load, steps & active energy, overnight blood oxygen, sleep stages (Shortcut: `docs/APPLE_HEALTH_SHORTCUT.md` section 2c)
 - [x] M8.1 Rule-based calisthenics sessions (Full A / Full B, your kit, 20/30/45 min) with balance in the mobility panel
 - [x] M8.2 30-second session log and automatic progression (rungs up and down, bands as half a rung)
-- [ ] M8.3–M8.4 Your trainer: calisthenics sessions (pull-up bar, dip bars, bands) that adapt to recovery, a 30-second session log, a training week view and an AI trainer (see `docs/TECH_SPEC.md`)
+- [x] M8.4 AI trainer (rule-checked sessions with a rule-based fallback); M8.3 training week view still to do
+- [x] M9 Day context: calendar busy times and football fixtures from the Shortcut, London weather notes, data-freshness warnings (owner request, 9 Dec 2026; Shortcut guide section 2e)
+- [ ] M10 Daily directives card (train what, coffee/dinner/bed/wake times), handstand ladder, Zone 2 by ankle phase
+- [ ] M11 Passive learning from strap, calendar and weather tags; does the score predict good sessions?
+- [ ] M12 Brief API for the owner's morning briefing, public-safe dashboard, M8.3 week view
 
-**Scope:** CHINH only uses what the Amazfit Helio Strap measures (via Zepp → Apple Health) plus the quick check-in ratings. It stays a website, hosted on Vercel. Evening check-out, session logging, ankle tests, experiments, water/food targets, calendar and weather were removed on 19 Oct 2026. On 22 Oct 2026 two came back for M8: a quick session log (for progression) and an AI trainer that picks exercises within the engine's rules.
+**Scope:** CHINH uses what the Amazfit Helio Strap measures (via Zepp → Apple Health) plus the quick check-in ratings, and from M9 calendar busy times (never titles) and London weather. It stays a website, hosted on Vercel. Evening check-out, session logging, ankle tests, experiments, water/food targets, calendar and weather were removed on 19 Oct 2026. On 22 Oct 2026 two came back for M8: a quick session log (for progression) and an AI trainer that picks exercises within the engine's rules. On 9 Dec 2026 calendar and weather came back for M9 at the owner's request; the evening check-out stays out.
 
 ## Privacy
 

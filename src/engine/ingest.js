@@ -7,7 +7,7 @@ import { shiftKey } from "./util.js";
 import { planDay, upsertDay, applyYesterday, learnProfile } from "../engine.js";
 
 /* Bump when scoring, directions or the plan change, so every stored decision says which rules made it */
-export const ENGINE_VERSION = "2026-10-29";
+export const ENGINE_VERSION = "2026-12-09";
 
 /* Example values used until the first real check-in */
 export const DEFAULT_CHECKIN = {
@@ -19,6 +19,10 @@ export const DEFAULT_CHECKIN = {
 export const OVERNIGHT_KEYS = ["spo2", "spo2Min", "stages"];
 export const overnightOf = (day) => Object.fromEntries(OVERNIGHT_KEYS.filter((k) => day?.[k] != null).map((k) => [k, day[k]]));
 
+/* M9: today's calendar (busy times, football kick-off, tomorrow's busy times) belongs to one day only */
+export const CALENDAR_KEYS = ["busy", "footballAt", "busyTomorrow"];
+export const calendarOf = (day) => Object.fromEntries(CALENDAR_KEYS.filter((k) => day?.[k] != null).map((k) => [k, day[k]]));
+
 /* What a new check-in carries over from the newest real one, as the browser's saved check-in does:
    the self-ratings and when they were made, and the last readings in case one is missing today */
 const CARRY_KEYS = ["hrv", "rhr", "sleepHours", "hrvCount", "hrvWindow", "bedTime", "wakeTime",
@@ -26,7 +30,7 @@ const CARRY_KEYS = ["hrv", "rhr", "sleepHours", "hrvCount", "hrvWindow", "bedTim
 export function carryOverCheckin(history, stored = {}) {
   const last = [...history].reverse().find((d) => Number.isFinite(d.score));
   const fromDay = last ? Object.fromEntries(CARRY_KEYS.filter((k) => last[k] != null).map((k) => [k, last[k]])) : {};
-  const { busy, fixtures, override, ...rest } = { ...DEFAULT_CHECKIN, ...stored, ...fromDay };
+  const { busy, fixtures, footballAt, busyTomorrow, override, ...rest } = { ...DEFAULT_CHECKIN, ...stored, ...fromDay };
   return rest;
 }
 
@@ -43,7 +47,7 @@ export function londonDate(now) {
 export function checkinDay({ next, extra = {}, history, today, profile = null, now }) {
   const todayDay = history.find((h) => h.date === today) || null;
   const override = "override" in extra ? extra.override : todayDay?.override ?? null;
-  const plan = planDay({ checkin: { ...next, ...overnightOf(todayDay), ...overnightOf(extra), override }, history, today, profile });
+  const plan = planDay({ checkin: { ...next, ...overnightOf(todayDay), ...overnightOf(extra), ...calendarOf(todayDay), ...calendarOf(extra), override }, history, today, profile });
   const fields = {
     date: today, hrv: next.hrv, rhr: next.rhr, sleepHours: next.sleepHours, sleepQuality: next.sleepQuality,
     upper: next.upper, lower: next.lower, ankleHip: next.ankleHip, energy: next.energy, score: plan.result.score,
@@ -57,7 +61,8 @@ export function checkinDay({ next, extra = {}, history, today, profile = null, n
 /* The whole morning sync: yesterday's strap data onto yesterday, today's readings scored with the
    carried-over ratings. `synced` is parseSyncHash's output. Returns everything a caller needs to save. */
 export function ingestSync({ history, checkin, synced, today, profile = null, now }) {
-  const { yesterday, overnight, ...measures } = synced;
+  const { yesterday, overnight, busy, footballAt, busyTomorrow, ...measures } = synced;
+  const calendar = Object.fromEntries(Object.entries({ busy, footballAt, busyTomorrow }).filter(([, v]) => v !== undefined));
   let next = history;
   const changed = [];
   if (yesterday && Object.keys(yesterday).length) {
@@ -67,7 +72,7 @@ export function ingestSync({ history, checkin, synced, today, profile = null, no
   const fullProfile = profile ? { ...profile, learned: learnProfile(next, today) } : null;
   const nextCheckin = { ...checkin, ...measures };
   // syncedAt: when Apple Health data last arrived for today, whether the app or the server took it in
-  const { plan, entry } = checkinDay({ next: nextCheckin, extra: { ...(overnight || {}), syncedAt: now }, history: next, today, profile: fullProfile, now });
+  const { plan, entry } = checkinDay({ next: nextCheckin, extra: { ...(overnight || {}), ...calendar, syncedAt: now }, history: next, today, profile: fullProfile, now });
   next = upsertDay(next, entry);
   changed.push(today);
   return { history: next, checkin: nextCheckin, plan, changedDates: changed };
@@ -78,7 +83,7 @@ export function ingestSync({ history, checkin, synced, today, profile = null, no
    and every direction with the number behind it. Small enough to keep forever. */
 const r2 = (v) => (Number.isFinite(v) ? Math.round(v * 100) / 100 : v ?? null);
 const INPUT_KEYS = ["hrv", "rhr", "sleepHours", "sleepQuality", "upper", "lower", "ankleHip", "energy", "hrvCount", "hrvWindow",
-  "bedTime", "wakeTime", "spo2", "spo2Min", "ratedOn", "sleepQualityRatedOn", "override"];
+  "bedTime", "wakeTime", "spo2", "spo2Min", "ratedOn", "sleepQualityRatedOn", "override", "footballAt"];
 
 export function buildDecision({ plan, checkin, today, source, now, version = ENGINE_VERSION }) {
   const b = plan.baselines;
@@ -102,6 +107,14 @@ export function buildDecision({ plan, checkin, today, source, now, version = ENG
     confidence: plan.confidence?.level ?? null,
     directives: plan.directives.map(({ id, level, title, why, action }) => ({ id, level, title, why, action })),
     training: plan.decision ? { planned: plan.planned, ...plan.decision } : null,
+    context: {
+      busyMinutes: plan.calendar?.busyMinutes ?? null,
+      football: plan.calendar?.football ?? null,
+      moved: (plan.calendar?.moved || []).map((m) => m.id),
+      dropped: (plan.calendar?.dropped || []).map((m) => m.id),
+      weather: plan.weather?.summary ?? null,
+      freshnessDaysAgo: plan.freshness?.daysAgo ?? null,
+    },
     session,
     drills: plan.drills.map((d) => d.id),
   };

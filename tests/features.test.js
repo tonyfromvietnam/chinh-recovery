@@ -42,13 +42,14 @@ test("baselines: days marked ill are left out", () => {
   assert.ok(computeBaselines(h, TODAY, base).hrv.mean > 55);
 });
 
-test("sync link: reads hrvn, hw, bed and wake; ignores retired calendar params", () => {
+test("sync link: reads hrvn, hw, bed and wake; M9 reads busy and fb", () => {
   const s = parseSyncHash("#hrv=58&hrvn=3&hw=o&bed=23:12&wake=0704&busy=0930-1030&fb=1900");
   assert.equal(s.hrvCount, 3);
   assert.equal(s.hrvWindow, "overnight");
   assert.equal(s.bedTime, "23:12");
   assert.equal(s.wakeTime, "07:04");
-  assert.equal(s.busy, undefined);
+  assert.deepEqual(s.busy, [{ start: 570, end: 630 }]);
+  assert.equal(s.footballAt, "19:00");
   assert.equal(s.fixtures, undefined);
   assert.equal(parseSyncHash("#hrv=58&hw=d").hrvWindow, "24h");
 });

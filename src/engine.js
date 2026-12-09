@@ -16,6 +16,7 @@ import { hrvTrend, rhrRun, trainingDecision, applyDecision, LOAD } from "./engin
 import { baselineNights, chronotypeShiftMin } from "./engine/learning.js";
 import { zoneMinutes, autoSession, hrLoadSummary, personalMaxHr, activityVitals, addEasyWalk, spo2Status, sleepStages } from "./engine/strap.js";
 import { buildSession, mobilityExtras, isStrengthDay, dayTypeOf, formatDose } from "./engine/exercises.js";
+import { parseBusy, fitScheduleToCalendar, weatherNotes, weatherSummary, dataFreshness } from "./engine/calendar.js";
 
 export { dateKey, shiftKey };
 export * from "./engine/util.js";
@@ -27,6 +28,7 @@ export * from "./engine/strap.js";
 export * from "./engine/exercises.js";
 export * from "./engine/ingest.js";
 export * from "./engine/coach.js";
+export * from "./engine/calendar.js";
 
 export const SLEEP_TARGET_H = 8;
 export const BASELINE_WINDOW_DAYS = 30;
@@ -98,6 +100,12 @@ export function parseSyncHash(hash) {
   }
   if (Object.values(stages).some((v) => v > 0)) overnight.stages = stages;
   if (Object.keys(overnight).length) out.overnight = overnight;
+
+  // M9: today's calendar as busy times only (never titles), a football kick-off, and tomorrow's busy times
+  if (params.has("busy")) out.busy = parseBusy(params.get("busy")) ?? [];
+  const fb = parseClockParam(params.get("fb"));
+  if (fb) out.footballAt = fb;
+  if (params.has("busy1")) out.busyTomorrow = parseBusy(params.get("busy1")) ?? [];
 
   return Object.keys(out).length ? out : null;
 }
@@ -521,9 +529,12 @@ export function buildMobility(c, archetypeId) {
 /* ---------- 8. One call for the whole day ----------
    Only checkin/history/today are required. `profile` (wake times, weekly plan) turns on the morning brief,
    the planned-session decision and everything learned. Every input is either strap data or a quick rating. */
-const TODAY_FIELDS = ["hrv", "rhr", "sleepHours", "hrvCount", "hrvWindow", "bedTime", "wakeTime", "override", "spo2", "spo2Min", "stages"];
+const TODAY_FIELDS = ["hrv", "rhr", "sleepHours", "hrvCount", "hrvWindow", "bedTime", "wakeTime", "override", "spo2", "spo2Min", "stages",
+  "busy", "footballAt", "busyTomorrow"];
 
-export function planDay({ checkin, history, today, profile = null }) {
+/* `weather` is today's London forecast ({maxTempC, rainMm, windKmh, sunset}) or null; the calendar
+   arrives on the checkin as busy/footballAt/busyTomorrow from the Shortcut (times only). */
+export function planDay({ checkin, history, today, profile = null, weather = null }) {
   const learned = profile?.learned || {};
   const sleepNeedH = isNum(learned.sleepNeedH) ? learned.sleepNeedH : SLEEP_TARGET_H;
   const override = checkin.override || null;
@@ -600,6 +611,18 @@ export function planDay({ checkin, history, today, profile = null }) {
       detail: `${session.blocks.map((b) => b.pair.map((p) => p.name).join(" + ")).join(" · ")}. ${decision?.detail ?? ""}`.trim() }));
   }
 
+  // ---- Fit the plan around today's real calendar (M9). A fixture in the calendar replaces the
+  // training slot unless a stop direction or a recover decision rules football out.
+  const footballStop = directives.find((d) => d.level === "stop" && ["ankle-flare", "hrv-low", "rhr-high", "override"].includes(d.id));
+  const footballBlocked = !!footballStop || decision?.decision === "recover";
+  const calendar = fitScheduleToCalendar(schedule, {
+    busy: checkin.busy || [],
+    footballAt: checkin.footballAt || null,
+    footballBlocked,
+    footballBlockReason: footballStop ? footballStop.title : decision?.decision === "recover" ? "Recovery decision: no football today." : null,
+  });
+  schedule = calendar.schedule;
+
   // ---- Morning brief (needs a profile)
   const debt = sleepDebt(checkin.sleepHours, baselines.recentSleep, sleepNeedH);
   let brief = null;
@@ -630,6 +653,10 @@ export function planDay({ checkin, history, today, profile = null }) {
     confidence: dataConfidence({ ...checkin, override }),
     baselineNights: baselineNights(withToday, today),
     trend, planned, decision, brief,
+    calendar: { busyMinutes: calendar.busyMinutes, moved: calendar.moved, shortened: calendar.shortened,
+      dropped: calendar.dropped, football: calendar.football },
+    weather: weather ? { summary: weatherSummary(weather), notes: weatherNotes(weather, { archetypeId: archetype.id }) } : null,
+    freshness: dataFreshness(history, today),
     load: hrLoadSummary(history, today),
     maxHr: personalMaxHr(history, profile, today),
     activity, spo2,
