@@ -1,4 +1,4 @@
-/* M9 — Day context: the real calendar, London weather and data freshness (owner request, 9 Dec 2026).
+/* M9 - Day context: the real calendar, London weather and data freshness (owner request, 9 Dec 2026).
    The Shortcut sends busy times only, never event titles. Weather comes from Open-Meteo in the UI;
    the engine only turns numbers into notes, so a failed fetch simply means no weather today. */
 import { isNum, parseClock, toMin, fromMin, daysBetween } from "./util.js";

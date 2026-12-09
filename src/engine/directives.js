@@ -1,4 +1,4 @@
-/* M10 — Daily directives: the five morning answers (train what, last coffee, dinner finished,
+/* M10 - Daily directives: the five morning answers (train what, last coffee, dinner finished,
    bedtime, wake tomorrow), each with the number that triggered it, plus handstand, mobility and
    football progress. Pure functions; tunable numbers live in DAILY (and TARGETS/TRAINING where the
    rule already existed). Missing inputs return an explicit not-enough-data result, never a

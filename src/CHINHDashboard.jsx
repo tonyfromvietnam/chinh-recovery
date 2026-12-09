@@ -29,7 +29,7 @@ import TodayCard from "./components/TodayCard.jsx";
 import Ribbon from "./components/Ribbon.jsx";
 
 /* =========================================================================
-   Storage (on this device only — wrapped so private mode never crashes)
+   Storage (on this device only - wrapped so private mode never crashes)
    ========================================================================= */
 const KEYS = {
   history: "chinh-history", checkin: "chinh-checkin", done: (d) => `chinh-done-${d}`, sync: "chinh-last-sync",
@@ -128,7 +128,7 @@ function ConfidenceBadge({ confidence }) {
 const STAGE_COLOR = { get deep() { return tone("#6366f1"); }, get core() { return tone("#38bdf8"); }, get rem() { return tone("#a78bfa"); } };
 const hm = (min) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} m`;
 
-/* M7.4 — display only: consumer sleep staging isn't accurate enough to score or act on */
+/* M7.4 - display only: consumer sleep staging isn't accurate enough to score or act on */
 function SleepStages({ stages }) {
   return (
     <div className="mt-4">
@@ -304,7 +304,7 @@ function VitalsStrip({ c, result, baselines, sleepDebt, activity, spo2 }) {
     { label: "Sleep", value: c.sleepHours.toFixed(1), unit: "h", sub: sleepDebt > 0 ? `${sleepDebt} h debt (3 nights)` : "No sleep debt", icon: Moon },
     { label: "HRV", value: c.hrv, unit: "ms", sub: `${sign(result.hrvZ)} SD vs ${Math.round(baselines.hrv.mean)} ms normal`, icon: HeartPulse },
     { label: "Resting HR", value: c.rhr, unit: "bpm", sub: `${sign(result.rhrDelta)} vs ${Math.round(baselines.rhr.mean)} bpm normal`, icon: Activity },
-    { label: "Ankle / hips", value: c.ankleHip, unit: "/5", sub: c.ankleHip >= 4 ? "Stiff — prioritise" : "Manageable", icon: Footprints },
+    { label: "Ankle / hips", value: c.ankleHip, unit: "/5", sub: c.ankleHip >= 4 ? "Stiff - prioritise" : "Manageable", icon: Footprints },
     ...extra,
   ];
   return (

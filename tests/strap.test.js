@@ -1,4 +1,4 @@
-/* Tests for M7 — More from your Helio Strap (docs/TECH_SPEC.md). Invented data only. */
+/* Tests for M7 - More from your Helio Strap (docs/TECH_SPEC.md). Invented data only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -171,7 +171,7 @@ test("spo2: 30-day baseline excludes override and low-confidence days", () => {
   assert.equal(spo2Baseline(hist(3, () => ({ spo2: 96 })), TODAY).mean, null);
 });
 
-test("spo2: supporting only — no direction on its own, but it strengthens the RHR warning", () => {
+test("spo2: supporting only - no direction on its own, but it strengthens the RHR warning", () => {
   const h = hist(20, () => ({ spo2: 96 }));
   const lowO2 = planDay({ checkin: { ...base, spo2: 93 }, history: h, today: TODAY });
   const plain = planDay({ checkin: base, history: h, today: TODAY });
@@ -199,7 +199,7 @@ test("spo2: a single very low minimum is a data-quality note, not a health claim
 });
 
 /* ================= M7.4 Sleep stages ================= */
-test("stages: display only — shares add up, score unchanged", () => {
+test("stages: display only - shares add up, score unchanged", () => {
   const s = sleepStages({ deep: 60, core: 240, rem: 100 });
   assert.equal(s.total, 400);
   assert.deepEqual(s.parts.map((p) => p.pct), [15, 60, 25]);

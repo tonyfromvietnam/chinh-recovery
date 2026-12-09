@@ -1,4 +1,4 @@
-/* M2 + M8.1 — Profile: wake times, the weekly training plan, your kit and session length. */
+/* M2 + M8.1 - Profile: wake times, the weekly training plan, your kit and session length. */
 import React, { useState } from "react";
 import { Check } from "lucide-react";
 import { Modal, Field, inputClass, PrimaryButton, Chips } from "./ui.jsx";

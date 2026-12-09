@@ -1,4 +1,4 @@
-/* M1 — How much to trust a day's numbers. Low-confidence and override days stay out of
+/* M1 - How much to trust a day's numbers. Low-confidence and override days stay out of
    baselines and everything CHINH learns, so one bad reading can't shape a month of advice. */
 import { isNum } from "./util.js";
 

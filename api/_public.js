@@ -1,8 +1,8 @@
 /* =========================================================================
-   GET /api/public — the owner's dashboard data for visitors, read-only.
+   GET /api/public - the owner's dashboard data for visitors, read-only.
    The owner chose to publish everything except a few things, removed HERE (on the server) so they never
    leave it: bed and wake times (days and settings), calendar busy times and football kick-offs (M9),
-   the M10 directive times and their reasons (coffee, dinner, bedtime, wake tomorrow — they are
+   the M10 directive times and their reasons (coffee, dinner, bedtime, wake tomorrow - they are
    computed in the browser from the stripped profile, so they come out as not-enough-data there,
    and the strip list below keeps them out of day records should one ever be stored),
    and the reason for a rest day (ill / high stress becomes "rest"). Off unless PUBLIC_DASHBOARD=on

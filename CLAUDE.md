@@ -49,7 +49,7 @@ Looks like the owner's homepage (www.duychinhdinh.com): four colour themes (Sand
 - Original scoring and schedule spec: @docs/knowledge/recovery-algorithm.md
 - Feature research and roadmap (read before building new features): `docs/FEATURE_RESEARCH.md`
 - Personalisation plan (population defaults → values learned from the owner's data): `docs/PERSONALISATION.md`
-- **Build plan: `docs/TECH_SPEC.md`** — milestones M0–M8, one PR each, in order. Follow its ground rules.
+- **Build plan: `docs/TECH_SPEC.md`** - milestones M0–M8, one PR each, in order. Follow its ground rules.
 - What similar products do and what to copy or avoid: `docs/SIMILAR_PRODUCTS.md`
 - Personal training context lives in `CLAUDE.local.md` (git-ignored, on the owner's machine only).
 

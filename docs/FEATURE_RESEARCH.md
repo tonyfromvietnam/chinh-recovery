@@ -40,7 +40,7 @@ Helio Strap → Zepp → Apple Health → CHINH.
 
 ---
 
-## 1. "How am I today?" — readiness
+## 1. "How am I today?" - readiness
 
 **Change from V1.1: decide on the 7-day trend, not a single morning.**
 
@@ -52,7 +52,7 @@ Helio Strap → Zepp → Apple Health → CHINH.
 
 Honest note: HRV-guided training clearly helps endurance athletes avoid poor adaptation. A 2021 meta-analysis found it **reduced the number of negative responders** rather than raising average gains. Evidence for strength training is thinner, so CHINH should use HRV to pick intensity, not to cancel plans casually.
 
-## 2. "Heavy or light today?" — training decision matrix
+## 2. "Heavy or light today?" - training decision matrix
 
 Inputs: the readiness band, **today's planned session** (from the template), recent load and ankle status.
 
@@ -148,7 +148,7 @@ The *idea* behind it is still right, though: trust the **7-day average of body w
 - **Regularity:** SD of your sleep midpoint over 7 nights. Aim < 30 min.
 - **Not shown:** deep/REM targets (consumer staging isn't accurate enough to act on) and sleep latency (the strap can't tell lying down from falling asleep).
 
-## 6. "What should I care about today?" — one focus
+## 6. "What should I care about today?" - one focus
 
 Pick the **single weakest pillar against your own baseline** and make it the day's headline:
 - sleep debt
@@ -162,7 +162,7 @@ One focus beats ten flags. For example:
 
 > **Today's focus: regularity.** Your bedtime has drifted 52 min later over 5 nights. Lights out 22:45 tonight.
 
-## 7. "What am I lacking?" — honest tiers
+## 7. "What am I lacking?" - honest tiers
 
 1. **Measurable from your data:** sleep debt, regularity, hydration estimate, protein (if logged), steps, Zone 2 minutes, mobility streak.
 2. **Seasonal and well-established:** the **NHS advises 10 µg vitamin D daily from October to March** for everyone in the UK, because winter sunlight is too weak. That applies to you right now in London.

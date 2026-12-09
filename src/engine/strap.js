@@ -1,4 +1,4 @@
-/* M7 — More from the Helio Strap: heart-rate training load (7.1), steps and active energy (7.2),
+/* M7 - More from the Helio Strap: heart-rate training load (7.1), steps and active energy (7.2),
    overnight blood oxygen (7.3) and sleep stages (7.4). Everything here comes from the strap via
    Zepp → Apple Health → Shortcut; nothing is entered by hand. */
 import { isNum, mean, median, round1, shiftKey, weekday } from "./util.js";

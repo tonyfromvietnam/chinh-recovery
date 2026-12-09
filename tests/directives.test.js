@@ -1,4 +1,4 @@
-/* Tests for M10 — daily directives, handstand ladder, progress data (docs/TECH_SPEC.md).
+/* Tests for M10 - daily directives, handstand ladder, progress data (docs/TECH_SPEC.md).
    Invented data only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";

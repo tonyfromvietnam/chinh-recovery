@@ -1,4 +1,4 @@
-/* M5 — What CHINH has learned about you from the strap: sleep need, body clock, football recovery (M7.1), habit effects, baseline shifts. */
+/* M5 - What CHINH has learned about you from the strap: sleep need, body clock, football recovery (M7.1), habit effects, baseline shifts. */
 import React, { useMemo, useState } from "react";
 import { Sparkles, TrendingUp, TrendingDown } from "lucide-react";
 import { Card, CardHeader, Chips, VERDICT_TONE } from "./ui.jsx";

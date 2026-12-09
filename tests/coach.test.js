@@ -1,4 +1,4 @@
-/* Tests for M8.4 — the AI trainer's input, validator, fallback and server function. Invented data only;
+/* Tests for M8.4 - the AI trainer's input, validator, fallback and server function. Invented data only;
    Claude, Supabase Auth and the usage counter are all mocked. */
 import { test } from "node:test";
 import assert from "node:assert/strict";

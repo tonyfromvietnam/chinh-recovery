@@ -10,7 +10,7 @@ Researched 19 Oct 2026. For each product: what it does that matters for CHINH, t
 | Bevel | Apple Health app | RMSSD over the full sleep window; no hardware of its own | M0 |
 | HRV4Training | HRV app (research-led) | Judge against a ~2-month **normal range**, not day-to-day change | M3 |
 | Garmin | Wearable | Readiness includes **remaining recovery time** and **acute load**; honest "initialising" state | M1, M3 |
-| Athlytic | Apple Health app | Warning case: cardiac-only recovery misses muscular fatigue | — (CHINH already rates soreness) |
+| Athlytic | Apple Health app | Warning case: cardiac-only recovery misses muscular fatigue | - (CHINH already rates soreness) |
 | Gentler Streak | Apple Health app | Rest days count; **"Go Gentler"** override for illness or stress | M1 |
 | RISE | Sleep app | Sleep need + sleep debt → bedtime that **shifts gradually** | M2, M5 |
 | MacroFactor | Nutrition | Expenditure from **trended weight + intake**, adherence-neutral | M2 (optional) |

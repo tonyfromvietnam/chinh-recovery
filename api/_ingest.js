@@ -1,5 +1,5 @@
 /* =========================================================================
-   POST /api/ingest — the morning sync without a browser.
+   POST /api/ingest - the morning sync without a browser.
    The Shortcut sends the same link it would open in Safari (or the readings as JSON). This scores the
    day with the same engine the app uses, saves the day records and keeps an immutable decision record.
    Storage is passed in (`db`) so this file is tested with node:test and no network.

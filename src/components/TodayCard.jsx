@@ -1,4 +1,4 @@
-/* M10 — The "Today" directives card: the five morning answers, each with the number behind it,
+/* M10 - The "Today" directives card: the five morning answers, each with the number behind it,
    plus handstand, mobility and football progress. Exact times are private: the public view
    (hideTimes) sees the session type and progress only. */
 import React from "react";

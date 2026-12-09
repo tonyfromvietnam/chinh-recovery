@@ -1,4 +1,4 @@
-/* M2 — Morning brief: training call, bedtime and cut-offs, focus and a fact. Strap data + quick ratings only. */
+/* M2 - Morning brief: training call, bedtime and cut-offs, focus and a fact. Strap data + quick ratings only. */
 import React from "react";
 import { Dumbbell, Moon, Target, Lightbulb, Settings } from "lucide-react";
 import { Card, Eyebrow, GhostButton } from "./ui.jsx";

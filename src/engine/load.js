@@ -1,4 +1,4 @@
-/* M3 — The 7-day HRV trend and the train / cap / reduce / recover decision.
+/* M3 - The 7-day HRV trend and the train / cap / reduce / recover decision.
    Training load comes back in M7.1, computed from the strap's heart-rate zones (no manual logging). */
 import { isNum, mean, stdev, round1, shiftKey, WEEKDAYS } from "./util.js";
 import { usableForLearning } from "./confidence.js";
@@ -121,7 +121,7 @@ export function applyDecision(schedule, decision, planned) {
       return { ...i, type: "mobility", title: planned === "rest" ? "Rest day: easy walk + mobility" : "Recovery: 30-min walk + mobility", detail: decision.detail };
     }
     if (decision.label === "No football") return { ...i, type: "training", title: "No football (ankle): upper lift or Zone 2", detail: decision.detail };
-    const suffix = { push: " — push: top sets", "as-planned": "", cap: " — cap at RPE 8", reduce: " — reduced volume" }[d] ?? "";
+    const suffix = { push: " - push: top sets", "as-planned": "", cap: " - cap at RPE 8", reduce: " - reduced volume" }[d] ?? "";
     return { ...i, type: i.type === "mobility" && d !== "reduce" ? "training" : i.type, title: `${n} session${suffix}`, detail: decision.detail };
   });
 }

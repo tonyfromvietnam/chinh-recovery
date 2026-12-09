@@ -1,4 +1,4 @@
-/* Tests for M8.2 — session log and progression (docs/TECH_SPEC.md). Invented data only. */
+/* Tests for M8.2 - session log and progression (docs/TECH_SPEC.md). Invented data only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {

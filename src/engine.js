@@ -1,5 +1,5 @@
 /* =========================================================================
-   CHINH recovery engine — pure functions, no React. Run tests with `npm test`.
+   CHINH recovery engine - pure functions, no React. Run tests with `npm test`.
 
    Data flow:
    Helio Strap → Zepp → Apple Health → iOS Shortcut → CHINH (#hrv=…&rhr=…&sleep=…)
@@ -609,7 +609,7 @@ export function planDay({ checkin, history, today, profile = null, weather = nul
     : null;
   if (session && !session.recovery) {
     schedule = schedule.map((i) => (i.slot !== "training" ? i : { ...i, type: "training", dur: session.minutes,
-      title: `${session.label} · ${session.minutes} min${{ cap: " — cap at RPE 8", push: " — push", reduce: " — reduced" }[decision?.decision] ?? ""}`,
+      title: `${session.label} · ${session.minutes} min${{ cap: " - cap at RPE 8", push: " - push", reduce: " - reduced" }[decision?.decision] ?? ""}`,
       detail: `${session.skill ? `Handstand skill ${session.skill.minutes} min first. ` : ""}${session.blocks.map((b) => b.pair.map((p) => p.name).join(" + ")).join(" · ")}. ${decision?.detail ?? ""}`.trim() }));
   }
 
@@ -763,7 +763,7 @@ export function weeklyReview(history, today) {
     planPct: blocksTotal ? Math.round((blocksDone / blocksTotal) * 100) : null,
     mobilityDays: tracked.filter((h) => (h.drillsDone || 0) >= MOBILITY_DAY_MIN_DRILLS).length };
 
-  // How often each direction fired — the evidence for tuning THRESHOLDS
+  // How often each direction fired - the evidence for tuning THRESHOLDS
   const counts = {};
   week.forEach((h) => (h.directives || []).forEach((id) => { counts[id] = (counts[id] || 0) + 1; }));
   const fired = Object.entries(counts)
