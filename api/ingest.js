@@ -15,6 +15,6 @@ export default async function handler(req, res) {
   } catch (e) {
     // Message only: never the request body or any health numbers
     console.error("ingest failed:", e?.message);
-    res.status(500).json({ error: "Couldn't save today's sync. Try again, or open CHINH to sync from the browser." });
+    res.status(500).json({ error: "Couldn't save today's sync. Try again, or open Nhịp to sync from the browser." });
   }
 }

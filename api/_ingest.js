@@ -45,7 +45,7 @@ export async function handleIngest({ method, headers = {}, body, env = {}, db, n
     try { parsedBody = JSON.parse(body); } catch { return reply(400, { error: "Body isn't valid JSON." }); }
   }
   const synced = parseSyncHash(toHash(parsedBody));
-  if (!synced) return reply(400, { error: "No readings found. Send the CHINH link, or hrv / rhr / sleep." });
+  if (!synced) return reply(400, { error: "No readings found. Send the Nhịp link, or hrv / rhr / sleep." });
 
   const userId = env.OWNER_USER_ID;
   const today = londonDate(now);

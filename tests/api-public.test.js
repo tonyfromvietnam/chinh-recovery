@@ -35,7 +35,7 @@ test("public: bed and wake times and the rest-day reason never leave the server"
 });
 
 test("public: M10 directive times and reasons never leave the server, and visitors get not-enough-data instead", async () => {
-  // A day record that somehow carries directive times (CHINH never stores them) is stripped all the same
+  // A day record that somehow carries directive times (Nhịp never stores them) is stripped all the same
   const withTimes = { date: "2026-10-29", hrv: 62, rhr: 53, sleepHours: 7.5, score: 72, updatedAt: 3,
     daily: { coffee: { time: "13:52", reason: "Bedtime 22:40 minus 8.8 h" } },
     wakeTomorrow: "06:30", coffeeCutoff: "13:52", dinnerFinish: "19:40", bedtime: "22:40" };

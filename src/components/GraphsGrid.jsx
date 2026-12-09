@@ -165,7 +165,7 @@ export default function GraphsGrid({ series7, parts, heatmap, handstand, footbal
             <span className="ml-1 font-mono text-xs tabular-nums text-slate-300">{ankleCleared ? "5/5" : "0/5"}</span>
           </div>
           <p className="mt-1.5 text-xs text-slate-400">
-            {ankleCleared ? "Đủ tiêu chí trở lại sân." : "5 tiêu chí trở lại sân theo dõi ở trang phục hồi, chưa ghi vào CHINH nên Zone 2 vẫn nhẹ cổ chân."}
+            {ankleCleared ? "Đủ tiêu chí trở lại sân." : "5 tiêu chí trở lại sân theo dõi ở trang phục hồi, chưa ghi vào Nhịp nên Zone 2 vẫn nhẹ cổ chân."}
           </p>
           <p className="text-xs text-slate-500">
             {football?.matchesLogged ?? 0} trận đã ghi

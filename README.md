@@ -1,13 +1,15 @@
-# CHINH – Health & Recovery
+# Nhịp - nhịp tim, nhịp sống
+
+Health and recovery dashboard. (Formerly Nhịp; renamed 9 Dec 2026 because Nhịp is the owner's name.)
 
 A dark-mode daily recovery dashboard that turns last night's data into directions and an hour-by-hour action plan.
 
-**Live:** https://www.duychinhdinh.com/chinh-recovery (on the owner's website; hosted by the `chinh-recovery` Vercel project)
+**Live:** https://www.duychinhdinh.com/nhip (on the owner's website; hosted by the `chinh-recovery` Vercel project; the old /chinh-recovery path redirects here)
 
 ## The pipeline
 
 ```
-Helio Strap → Zepp → Apple Health → iOS Shortcut → CHINH
+Helio Strap → Zepp → Apple Health → iOS Shortcut → Nhịp
                                      (#hrv=…&rhr=…&sleep=…)
    → history on this device → 30-day rolling baselines → score
    → day archetype → directions (stop / adjust / go) → schedule + mobility
@@ -42,7 +44,7 @@ Every push to `main` is tested and deployed by Vercel (`vercel.json` runs `npm t
 ```
 src/
   engine.js            sync parsing, baselines, score, directions, schedule, mobility (pure JS)
-  CHINHDashboard.jsx   UI
+  NhipDashboard.jsx   UI
   main.jsx, index.css
 tests/engine.test.js   node:test suite for the engine
 docs/                  Apple Health Shortcut guide
@@ -65,7 +67,7 @@ docs/                  Apple Health Shortcut guide
 - [ ] M11 Passive learning from strap, calendar and weather tags; does the score predict good sessions?
 - [ ] M12 Brief API for the owner's morning briefing, public-safe dashboard, M8.3 week view
 
-**Scope:** CHINH uses what the Amazfit Helio Strap measures (via Zepp → Apple Health) plus the quick check-in ratings, and from M9 calendar busy times (never titles) and London weather. It stays a website, hosted on Vercel. Evening check-out, session logging, ankle tests, experiments, water/food targets, calendar and weather were removed on 19 Oct 2026. On 22 Oct 2026 two came back for M8: a quick session log (for progression) and an AI trainer that picks exercises within the engine's rules. On 9 Dec 2026 calendar and weather came back for M9 at the owner's request; the evening check-out stays out.
+**Scope:** Nhịp uses what the Amazfit Helio Strap measures (via Zepp → Apple Health) plus the quick check-in ratings, and from M9 calendar busy times (never titles) and London weather. It stays a website, hosted on Vercel. Evening check-out, session logging, ankle tests, experiments, water/food targets, calendar and weather were removed on 19 Oct 2026. On 22 Oct 2026 two came back for M8: a quick session log (for progression) and an AI trainer that picks exercises within the engine's rules. On 9 Dec 2026 calendar and weather came back for M9 at the owner's request; the evening check-out stays out.
 
 ## Privacy
 

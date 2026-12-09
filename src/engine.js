@@ -1,8 +1,8 @@
 /* =========================================================================
-   CHINH recovery engine - pure functions, no React. Run tests with `npm test`.
+   Nhịp recovery engine - pure functions, no React. Run tests with `npm test`.
 
    Data flow:
-   Helio Strap → Zepp → Apple Health → iOS Shortcut → CHINH (#hrv=…&rhr=…&sleep=…)
+   Helio Strap → Zepp → Apple Health → iOS Shortcut → Nhịp (#hrv=…&rhr=…&sleep=…)
    → history (on device) → rolling baselines → score → archetype → directions + plan
    ========================================================================= */
 

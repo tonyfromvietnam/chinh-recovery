@@ -4,7 +4,7 @@ import { Check, X } from "lucide-react";
 import { tone } from "../theme.js";
 
 export const Card = ({ className = "", children }) => (
-  <section className={`chinh-tile ${className}`}>{children}</section>
+  <section className={`nhip-tile ${className}`}>{children}</section>
 );
 
 export const Eyebrow = ({ children }) => (
@@ -102,7 +102,7 @@ export function RangeField({ id, label, value, min, max, step = 1, unit = "", on
         <span className="font-mono text-sm tabular-nums text-cyan-300">{value}{unit}</span>
       </div>
       <input id={id} type="range" min={min} max={max} step={step} value={value}
-        onChange={(e) => onChange(Number(e.target.value))} className="chinh-range mt-2 w-full" />
+        onChange={(e) => onChange(Number(e.target.value))} className="nhip-range mt-2 w-full" />
       {hint && <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">{hint}</p>}
     </div>
   );

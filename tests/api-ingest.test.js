@@ -20,7 +20,7 @@ function memoryDb(days = seed(), profile = null) {
   return db;
 }
 const call = (over = {}) => handleIngest({ method: "POST", headers: AUTH, env: ENV, now: NOW,
-  body: { link: "https://www.duychinhdinh.com/chinh-recovery/#hrv=58&rhr=54&sleep=26640" }, db: memoryDb(), ...over });
+  body: { link: "https://www.duychinhdinh.com/nhip/#hrv=58&rhr=54&sleep=26640" }, db: memoryDb(), ...over });
 
 test("api: refuses anything but a POST with the right token", async () => {
   assert.equal((await call({ method: "GET" })).status, 405);

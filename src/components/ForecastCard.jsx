@@ -55,7 +55,7 @@ export default function ForecastCard({ history, today, daily, sleepNeedH }) {
               <span className="font-mono text-base tabular-nums text-cyan-300">{fromMin(bed)}</span>
             </div>
             <input id="forecast-bed" type="range" min={1290} max={1470} step={15} value={bed}
-              onChange={(e) => setBed(Number(e.target.value))} className="chinh-range mt-2 w-full" />
+              onChange={(e) => setBed(Number(e.target.value))} className="nhip-range mt-2 w-full" />
             <div className="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
               <span>21:30</span><span>Dậy {daily.wake.time}</span><span>00:30</span>
             </div>

@@ -111,7 +111,7 @@ export default function AnalysisCard({ history, today }) {
         </ul>
       </Section>
 
-      <Section title="Sleep: debt, window, rhythm" sub="Against your learned sleep need where CHINH knows it.">
+      <Section title="Sleep: debt, window, rhythm" sub="Against your learned sleep need where Nhịp knows it.">
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
           <div className="rounded-xl border border-white/[0.05] bg-slate-900/40 p-3">
             <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500">Sleep debt · {ANALYSIS.sleepLedgerDays} days</p>

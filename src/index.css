@@ -70,7 +70,7 @@ h2 {
 }
 
 /* A card: hairline edge and a 1px top highlight, like the homepage's bento tiles */
-.chinh-tile {
+.nhip-tile {
   border-radius: 6px;
   background: rgb(var(--surface));
   border: 1px solid rgb(var(--edge));
@@ -125,12 +125,12 @@ h2 {
   mix-blend-mode: normal;
 }
 
-.chinh-gutter {
+.nhip-gutter {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 
-.chinh-range {
+.nhip-range {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
@@ -138,7 +138,7 @@ h2 {
   background: rgb(var(--slate-500) / 0.25);
   outline: none;
 }
-.chinh-range::-webkit-slider-thumb {
+.nhip-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 20px;
   height: 20px;
@@ -147,7 +147,7 @@ h2 {
   box-shadow: 0 0 0 4px rgb(var(--cyan-400) / 0.18);
   cursor: pointer;
 }
-.chinh-range::-moz-range-thumb {
+.nhip-range::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border: 0;
@@ -155,7 +155,7 @@ h2 {
   background: rgb(var(--cyan-400));
   cursor: pointer;
 }
-.chinh-range:focus-visible {
+.nhip-range:focus-visible {
   box-shadow: 0 0 0 2px rgb(var(--cyan-400));
 }
 
@@ -175,7 +175,7 @@ h2 {
   mask: url("/logo.png") center / contain no-repeat;
 }
 
-/* Moving between the homepage and CHINH (same domain) cross-fades instead of flashing */
+/* Moving between the homepage and Nhịp (same domain) cross-fades instead of flashing */
 @view-transition {
   navigation: auto;
 }

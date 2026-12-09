@@ -7,7 +7,7 @@ import { shiftKey } from "./util.js";
 import { planDay, upsertDay, applyYesterday, learnProfile } from "../engine.js";
 
 /* Bump when scoring, directions or the plan change, so every stored decision says which rules made it */
-export const ENGINE_VERSION = "2026-12-09-m12";
+export const ENGINE_VERSION = "2026-12-09-nhip";
 
 /* Example values used until the first real check-in */
 export const DEFAULT_CHECKIN = {
@@ -35,7 +35,7 @@ export function carryOverCheckin(history, stored = {}) {
   return rest;
 }
 
-/* "Today" for CHINH is the owner's calendar day in London, wherever the code runs */
+/* "Today" for Nhịp is the owner's calendar day in London, wherever the code runs */
 export function londonDate(now) {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" })
     .formatToParts(new Date(now));

@@ -1,4 +1,6 @@
-# CHINH technical spec: build plan for Claude Code
+# Nhịp technical spec: build plan for Claude Code
+
+(Formerly CHINH; renamed 9 Dec 2026. Milestone text below keeps the old name where it is history.)
 
 The build plan for everything in `FEATURE_RESEARCH.md` and `PERSONALISATION.md`, split into milestones. **One milestone = one PR**, done in order. Each milestone lists the data changes, engine API, UI, Shortcut changes, tests and acceptance criteria.
 
@@ -6,7 +8,7 @@ The build plan for everything in `FEATURE_RESEARCH.md` and `PERSONALISATION.md`,
 
 Background reading: `FEATURE_RESEARCH.md` (the science), `PERSONALISATION.md` (what's learned from you), `SIMILAR_PRODUCTS.md` (what others do).
 
-> **Scope change, 19 Oct 2026.** CHINH now uses only what the Helio Strap measures plus the quick check-in ratings. These parts of M1–M6 were built and then **removed**; their sections below are kept as history only. Do not rebuild them.
+> **Scope change, 19 Oct 2026.** Nhịp now uses only what the Helio Strap measures plus the quick check-in ratings. These parts of M1–M6 were built and then **removed**; their sections below are kept as history only. Do not rebuild them.
 > - **M1:** calendar-aware schedule, evening check-out.
 > - **M2:** water, protein/carb and meal targets, weight, weather.
 > - **M3:** session logging, RPE load, monotony, freshness.

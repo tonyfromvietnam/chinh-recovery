@@ -1,6 +1,6 @@
 /* M8.4 - AI trainer (Claude): what it's told, and the rules its answer must pass.
    The engine still decides how hard today is; the AI only picks what to do within that.
-   Every AI session goes through `validateSession`; if it fails, CHINH shows the rule-based session. */
+   Every AI session goes through `validateSession`; if it fails, Nhịp shows the rule-based session. */
 import { isNum, shiftKey, weekday, WEEKDAYS } from "./util.js";
 import {
   EXERCISES, TRAINING, exerciseById, targetReps, logEntries, nextRung, pickRung, estimateMinutes, dayTypeOf,

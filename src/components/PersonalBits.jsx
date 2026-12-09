@@ -36,7 +36,7 @@ export function SignatureFooter({ viewer = false }) {
   return (
     <footer className="mt-8 flex flex-wrap items-end justify-between gap-3 border-t border-white/[0.06] pt-4">
       <p className="font-mono text-[11px] text-slate-500">
-        {viewer ? "Bản công khai, chỉ xem. Giờ giấc và lý do ngày nghỉ được giữ riêng tư." : "CHINH · Dữ liệu vòng Amazfit · London"}
+        {viewer ? "Bản công khai, chỉ xem. Giờ giấc và lý do ngày nghỉ được giữ riêng tư." : "Nhịp · Dữ liệu vòng Amazfit · London"}
       </p>
       <p className="font-hand text-3xl leading-none text-slate-300" aria-label="Chinh">Chinh</p>
     </footer>
