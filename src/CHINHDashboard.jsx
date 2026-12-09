@@ -8,7 +8,7 @@ import {
   Target, AlertOctagon, SlidersHorizontal, CheckCircle2, RefreshCw, CalendarRange, Cloud, CloudOff, LogOut, Mail, Settings,
 } from "lucide-react";
 import {
-  planDay, parseSyncHash, parseBackfillHash, mergeBackfill, upsertDay, dateKey, weeklyReview,
+  planDay, parseSyncHash, parseBackfillHash, mergeBackfill, scoreBackfilledDays, upsertDay, dateKey, weeklyReview,
   getArchetype, MOBILITY_DAY_MIN_DRILLS, mergeHistories, changedDays, latestRatings,
   learnProfile, applyWorkoutLog, markExtraDone, exerciseById,
   DEFAULT_CHECKIN, overnightOf, calendarOf, checkinDay, ingestSync, buildDecision,
@@ -879,9 +879,11 @@ export default function CHINHDashboard() {
     if (backfill) {
       clearHash();
       const past = backfill.filter((d) => d.date < today);
-      setHistory((h) => mergeBackfill(h, past));
+      const merged = scoreBackfilledDays(mergeBackfill(history, past), today, { sleepNeedH: learnProfile(history, today).sleepNeedH });
+      setHistory(merged);
       const withHrv = past.filter((d) => Number.isFinite(d.hrv)).length;
-      setNotice(`Imported ${past.length} days from Apple Health (${withHrv} with HRV). Your baselines now use your own history.`);
+      const estimated = merged.filter((d) => d.scoreEstimated && past.some((p) => p.date === d.date)).length;
+      setNotice(`Imported ${past.length} days from Apple Health (${withHrv} with HRV). ${estimated} past days scored from their readings (estimated: sleep + HRV/RHR only). Your baselines now use your own history.`);
       return;
     }
 
@@ -917,6 +919,14 @@ export default function CHINHDashboard() {
   useEffect(() => { if (!viewer) save(KEYS.checkin, checkin); }, [checkin, viewer]);
   useEffect(() => { if (!viewer) save(KEYS.done(today), done); }, [done, today, viewer]);
   useEffect(() => { if (!viewer) save(KEYS.history, history); }, [history, viewer]);
+
+  // Backfilled days arrive with readings but no score. Score the unscored past days once
+  // (estimated, measured parts only); the cloud push below uploads the new scores.
+  useEffect(() => {
+    if (viewer) return;
+    const scored = scoreBackfilledDays(history, today, { sleepNeedH: learned.sleepNeedH });
+    if (scored !== history) setHistory(scored);
+  }, [history, today, viewer, learned.sleepNeedH]);
 
   const rateRested = (q) => {
     commitCheckin({ ...checkin, sleepQuality: q, sleepQualityRatedOn: today });
