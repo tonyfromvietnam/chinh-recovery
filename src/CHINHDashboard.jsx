@@ -25,6 +25,7 @@ import SettingsModal from "./components/SettingsModal.jsx";
 import InsightsCard from "./components/InsightsCard.jsx";
 import HrLoadCard from "./components/HrLoadCard.jsx";
 import TrainingCard from "./components/TrainingCard.jsx";
+import TodayCard from "./components/TodayCard.jsx";
 import Ribbon from "./components/Ribbon.jsx";
 
 /* =========================================================================
@@ -1171,6 +1172,12 @@ export default function CHINHDashboard() {
             ? <BriefCard brief={day.brief} archetype={archetype} result={result} hideTimes={!!viewer} onOpenSettings={viewer ? undefined : () => setSettingsOpen(true)} />
             : !viewer && <BriefSetupCard onOpenSettings={() => setSettingsOpen(true)} />}
         </div>
+
+        {day.daily && (
+          <div className="mt-4">
+            <TodayCard daily={day.daily} hideTimes={!!viewer} />
+          </div>
+        )}
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
           <RecoveryCard result={result} archetype={archetype} baselines={baselines} dateLabel={shortDate}

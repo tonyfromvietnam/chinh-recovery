@@ -60,7 +60,10 @@ test("equipment: missing kit falls back to the nearest rung without it, or drops
 /* ---------- Readiness ---------- */
 test("high output: all rounds, last set to failure; balanced: one round fewer, never to failure", () => {
   const hi = session();
-  assert.ok(hi.blocks.every((b) => b.rounds === 3));
+  // M10: the 5-min handstand skill block sits inside the 30-min budget, so High Output keeps
+  // 8 of its 9 rounds (3, 3, 2) instead of all 9; failure sets are unchanged.
+  assert.equal(hi.skill.minutes, 5);
+  assert.equal(hi.blocks.reduce((s, b) => s + b.rounds, 0), 8);
   assert.ok(hi.blocks.flatMap((b) => b.pair).every((p) => /failure/.test(p.effort)));
   const bal = session({ archetypeId: "balanced" });
   assert.ok(bal.blocks.every((b) => b.rounds === 2));
@@ -155,7 +158,7 @@ test("time: estimated minutes fit 20 / 30 / 45 and rest stays at 45–60 s", () 
       assert.ok(s.blocks.every((b) => b.restSec >= TRAINING.restRange[0] && b.restSec <= TRAINING.restRange[1]));
     }
   }
-  assert.equal(session().minutes, 28); // 5 + 3 pairs × 3 rounds × (2 × 45 s + 60 s)
+  assert.equal(session().minutes, 30); // M10: 5 warm-up + 5 handstand skill + 8 rounds × (2 × 45 s + 60 s) = 30 min
 });
 
 test("range: one loaded end-range drill in each pair's rest", () => {
