@@ -592,6 +592,39 @@ export function hrLoad(minutes)                   // Edwards TRIMP: Σ minutes_z
 
 ---
 
+## M9 — Day context: calendar, weather, data freshness (owner request, 9 Dec 2026)
+
+**Status:** built (`src/engine/calendar.js`, `tests/calendar.test.js`; Shortcut guide section 2e).
+
+The owner brought back two things removed on 19 Oct 2026 — calendar and weather — with the goal of daily physical directives (what to train, coffee/dinner/bed/wake times) on the road to handstand, football and a healthy, flexible body. The evening check-out stays out at the owner's word, so learning stays passive: strap, calendar, weather and the M8.2 session log.
+
+### Shortcut contract additions (all optional)
+| Param | Example | Meaning |
+|---|---|---|
+| `busy` | `0930-1030,1400-1500` | today's busy blocks, times only |
+| `fb` | `1900` | football kick-off today |
+| `busy1` | `0800-0900` | tomorrow's busy blocks (for M10's wake-time guidance) |
+
+Stored on today's record as `busy` / `footballAt` / `busyTomorrow` (minutes, merged); per-day fields that never carry over (`calendarOf` in `src/engine/ingest.js`). The public dashboard strips all three.
+
+### Engine (`src/engine/calendar.js`)
+- `CALENDAR`: movable window 07:00–21:00, deep-work morning bound 13:00, minimum shortened block 15 min, football timings (meal −150, warm-up −35 for 20 min, match 90, dinner +100).
+- `parseBusy`, `mergeBusy`, `busyMinutes`.
+- `fitScheduleToCalendar(schedule, {busy, footballAt, footballBlocked, footballBlockReason})` → `{schedule, moved, shortened, dropped, busyMinutes, football}`. Movable types: focus, study, mobility, breath, errands, training. Deep work prefers the longest free block before 13:00; other blocks take the nearest slot, then shorten to half, then drop. A fixture replaces the training slot and colliding meals. `planDay` blocks football on stop directions (ankle flare, HRV/RHR stops, override) or a recover decision.
+- `weatherNotes` / `weatherSummary`: rain ≥ 5 mm or wind ≥ 40 km/h → indoor Zone 2; ≥ 25 °C → +500 ml water; ≤ 2 °C → warm up indoors; dry and mild → daylight walk. Weather is fetched by the UI from Open-Meteo (London), cached per day; failure means `weather: null` and no notes.
+- `dataFreshness(history, today)`: newest scored day vs today; stale at 2+ days. Computed from stored history, so a plan built on old data says so.
+- The decision record gains `context` (busy minutes, football, moved/dropped ids, weather summary, freshness). `ENGINE_VERSION` bumped to 2026-12-09.
+
+### Tests
+`tests/calendar.test.js`: parsing and merging, moves, deep-work gap choice, shorten-then-drop, fixture blocks, blocked fixture, plan integration, ingest storage and no carry-over, weather notes, freshness. `tests/api-public.test.js`: calendar fields never leave the server.
+
+### Next milestones (owner's 90-day questions)
+- **M10:** daily directives card (train what — strength / Zone 2 / mobility / rest; coffee, dinner, bed and tomorrow's wake times with reasons), handstand ladder, Zone 2 gated by ankle phase.
+- **M11:** passive tags from strap + calendar + weather, predictive check against M8.2 session quality.
+- **M12:** `GET /api/brief` for the owner's morning briefing (token for full directives, public-safe subset without), M8.3 training week view.
+
+---
+
 ## PR order & prompts
 
 | PR | Prompt for Claude Code |

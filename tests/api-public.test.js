@@ -7,7 +7,7 @@ import { planDay, shiftKey } from "../src/engine.js";
 const NOW = Date.UTC(2026, 9, 29, 8, 0);
 const ENV = { PUBLIC_DASHBOARD: "on", OWNER_USER_ID: "user-1" };
 const days = [
-  { date: "2026-10-27", hrv: 60, rhr: 52, sleepHours: 7, bedTime: "23:10", wakeTime: "07:02", score: 70, updatedAt: 1 },
+  { date: "2026-10-27", hrv: 60, rhr: 52, sleepHours: 7, bedTime: "23:10", wakeTime: "07:02", busy: [{ start: 570, end: 630 }], busyTomorrow: [{ start: 480, end: 540 }], footballAt: "19:00", score: 70, updatedAt: 1 },
   { date: "2026-10-28", hrv: 50, rhr: 58, sleepHours: 5, override: "ill", score: 40, directives: ["override"], updatedAt: 2 },
 ];
 const profile = { usualWake: "07:00", wakeByDay: { sat: "09:00" }, template: { mon: "fullA" }, equipment: ["bar"], sessionMinutes: 30 };
@@ -23,7 +23,7 @@ test("public: bed and wake times and the rest-day reason never leave the server"
   const res = await handlePublic({ method: "GET", env: ENV, db, now: NOW });
   assert.equal(res.status, 200);
   const text = JSON.stringify(res.json);
-  for (const secret of ["23:10", "07:02", "07:00", "09:00", "ill", "bedTime", "wakeTime", "usualWake", "wakeByDay"]) {
+  for (const secret of ["23:10", "07:02", "07:00", "09:00", "ill", "bedTime", "wakeTime", "usualWake", "wakeByDay", "busy", "busyTomorrow", "footballAt", "19:00"]) {
     assert.equal(text.includes(secret), false, `${secret} must not be served`);
   }
   assert.equal(res.json.days[1].override, "rest");

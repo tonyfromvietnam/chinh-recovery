@@ -11,7 +11,7 @@ import {
   planDay, parseSyncHash, parseBackfillHash, mergeBackfill, upsertDay, dateKey, weeklyReview,
   getArchetype, MOBILITY_DAY_MIN_DRILLS, mergeHistories, changedDays, latestRatings,
   learnProfile, applyWorkoutLog, markExtraDone, exerciseById,
-  DEFAULT_CHECKIN, overnightOf, checkinDay, ingestSync, buildDecision,
+  DEFAULT_CHECKIN, overnightOf, calendarOf, checkinDay, ingestSync, buildDecision,
   coachInput, coachConstraints, validateSession, sessionFromCoach,
 } from "./engine.js";
 
@@ -39,6 +39,30 @@ const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k))
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } };
 
 const shortDay = (key) => new Date(`${key}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+
+/* M9: today's London weather from Open-Meteo (no key). Cached per day; any failure means no weather. */
+const WEATHER_URL = "https://api.open-meteo.com/v1/forecast?latitude=51.5074&longitude=-0.1278"
+  + "&daily=temperature_2m_max,precipitation_sum,wind_speed_10m_max,weather_code,sunrise,sunset&timezone=Europe%2FLondon&forecast_days=1";
+async function fetchWeather(today) {
+  const cached = load(`chinh-weather-${today}`, null);
+  if (cached?.date === today) return cached;
+  const res = await fetch(WEATHER_URL);
+  if (!res.ok) return null;
+  const daily = (await res.json())?.daily;
+  if (!daily?.time?.length) return null;
+  const clock = (iso) => (typeof iso === "string" && iso.includes("T") ? iso.slice(11, 16) : null);
+  const weather = {
+    date: daily.time[0],
+    maxTempC: daily.temperature_2m_max?.[0] ?? null,
+    rainMm: daily.precipitation_sum?.[0] ?? null,
+    windKmh: daily.wind_speed_10m_max?.[0] ?? null,
+    code: daily.weather_code?.[0] ?? null,
+    sunrise: clock(daily.sunrise?.[0]),
+    sunset: clock(daily.sunset?.[0]),
+  };
+  save(`chinh-weather-${today}`, weather);
+  return weather;
+}
 
 const EXAMPLE_TREND = [74, 83, 46, 58, 81, 69];
 
@@ -302,17 +326,31 @@ function VitalsStrip({ c, result, baselines, sleepDebt, activity, spo2 }) {
   );
 }
 
-function ScheduleTimeline({ items, done, toggle, accent }) {
+function ScheduleTimeline({ items, done, toggle, accent, calendar = null, weather = null }) {
   const completed = items.filter((i) => done[i.id]).length;
   const totalMin = items.reduce((s, i) => s + i.dur, 0);
   const fmtDur = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m}m`);
+  const notes = [
+    ...(calendar?.football && !calendar.football.blocked ? [`Football at ${calendar.football.at} from your calendar: meal, FIFA 11+ and recovery dinner are in the plan.`] : []),
+    ...(calendar?.football?.blocked ? [`Football at ${calendar.football.at} is in your calendar, but today's plan leaves it out: ${calendar.football.reason}`] : []),
+    ...(calendar?.moved || []).map((m) => `Moved around your calendar: ${m.title} ${m.from} → ${m.to}.`),
+    ...(calendar?.shortened || []).map((m) => `Shortened to fit your calendar: ${m.title} ${m.durFrom} → ${m.durTo} min at ${m.to}.`),
+    ...(calendar?.dropped || []).map((m) => `No room today around your calendar: ${m.title}.`),
+    ...(weather?.summary ? [`London weather: ${weather.summary}.`] : []),
+    ...(weather?.notes || []).map((n) => `${n.title}: ${n.action}`),
+  ];
   return (
     <Card className="p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Eyebrow>Today's action plan</Eyebrow>
           <h2 className="mt-1 font-display text-2xl font-semibold text-slate-100">Hour-by-hour schedule</h2>
-          <p className="text-xs text-slate-400">{items.length} blocks · {fmtDur(totalMin)} planned</p>
+          <p className="text-xs text-slate-400">{items.length} blocks · {fmtDur(totalMin)} planned{calendar?.busyMinutes ? ` · fitted around ${fmtDur(calendar.busyMinutes)} of calendar` : ""}</p>
+          {notes.length > 0 && (
+            <ul className="mt-2 space-y-1 text-xs text-slate-400">
+              {notes.map((n, i) => <li key={i}>{n}</li>)}
+            </ul>
+          )}
         </div>
         <div className="flex items-center gap-3">
           <MiniRing pct={items.length ? completed / items.length : 0} color={accent} />
@@ -755,14 +793,21 @@ export default function CHINHDashboard() {
     return () => window.removeEventListener("themechange", bump);
   }, []);
 
+  const [weather, setWeather] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetchWeather(today).then((w) => { if (!cancelled) setWeather(w); }).catch(() => { /* no weather today */ });
+    return () => { cancelled = true; };
+  }, [today]);
+
   const todayDay = useMemo(() => history.find((h) => h.date === today) || null, [history, today]);
   // Visitors get the owner's sleep need from the server (it's learned from bed/wake times they never receive)
   const learned = useMemo(() => ({ ...learnProfile(history, today), ...(viewer?.learned || {}) }), [history, today, viewer]);
   const fullProfile = useMemo(() => (profile ? { ...profile, learned } : null), [profile, learned]);
-  const dayCheckin = useMemo(() => ({ ...checkin, ...overnightOf(todayDay), override: todayDay?.override ?? null }), [checkin, todayDay]);
+  const dayCheckin = useMemo(() => ({ ...checkin, ...overnightOf(todayDay), ...calendarOf(todayDay), override: todayDay?.override ?? null }), [checkin, todayDay]);
 
-  const day = useMemo(() => planDay({ checkin: dayCheckin, history, today, profile: fullProfile }),
-    [dayCheckin, history, today, fullProfile]);
+  const day = useMemo(() => planDay({ checkin: dayCheckin, history, today, profile: fullProfile, weather }),
+    [dayCheckin, history, today, fullProfile, weather]);
   const { result, archetype, baselines, directives, schedule, drills } = day;
 
   // ---- AI trainer (M8.4): today's AI plan lives on the day record and is re-checked on every render,
@@ -861,6 +906,8 @@ export default function CHINHDashboard() {
       overnight?.spo2 != null && `oxygen ${overnight.spo2} %`,
       yesterday?.steps != null && `${yesterday.steps.toLocaleString("en-GB")} steps yesterday`,
       yesterday?.hrZones && "yesterday's heart-rate zones",
+      measures.busy?.length && `today's calendar (${measures.busy.length} busy block${measures.busy.length === 1 ? "" : "s"})`,
+      measures.footballAt && `football at ${measures.footballAt}`,
     ].filter(Boolean).join(" · ");
     setNotice(`Synced from Apple Health: ${parts}. Soreness, ankle and energy carried over from ${next.ratedOn ? shortDay(next.ratedOn) : "your last check-in"}.`);
     if ((next.sleepQualityRatedOn ?? next.ratedOn) !== today) setRestedPrompt(true);
@@ -1107,7 +1154,15 @@ export default function CHINHDashboard() {
 
         {!checkedInToday && !viewer && (
           <p className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/5 px-4 py-2.5 text-sm text-amber-200">
-            {hasCheckins ? "No sync yet today. The plan below uses your last check-in. Run your Health Sync Shortcut to update it." : "No data yet. Run your Health Sync Shortcut, or tap Check in to enter numbers by hand."}
+            {day.freshness?.stale
+              ? `Data is ${day.freshness.daysAgo} days old (last check-in ${shortDay(day.freshness.latestDate)}). The plan below is built on old numbers. Run your Health Sync Shortcut to refresh it.`
+              : hasCheckins ? "No sync yet today. The plan below uses your last check-in. Run your Health Sync Shortcut to update it." : "No data yet. Run your Health Sync Shortcut, or tap Check in to enter numbers by hand."}
+          </p>
+        )}
+
+        {viewer && day.freshness?.stale && (
+          <p className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/5 px-4 py-2.5 text-sm text-amber-200">
+            This data is {day.freshness.daysAgo} days old (last sync {shortDay(day.freshness.latestDate)}).
           </p>
         )}
 
@@ -1141,7 +1196,7 @@ export default function CHINHDashboard() {
         )}
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-          <ScheduleTimeline items={schedule} done={done} toggle={toggle} accent={tone(archetype.color)} />
+          <ScheduleTimeline items={schedule} done={done} toggle={toggle} accent={tone(archetype.color)} calendar={day.calendar} weather={day.weather} />
           <MobilityPanel drills={drills} done={done} toggle={toggle} />
         </div>
 

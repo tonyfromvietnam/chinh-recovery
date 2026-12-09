@@ -171,6 +171,34 @@ Run it once. You should get a notification like *"78% · Balanced flow day · Ca
 
 If something's wrong, the notification shows the reason instead, e.g. *"Wrong or missing token."* Your token is a password: keep it only in this Shortcut, and don't share the Shortcut with it inside.
 
+## 2e. Your calendar and football (M9, optional, 10 min)
+
+CHINH can fit the plan around your real day. The Shortcut sends **busy times only**: start and end of each event, never titles. A football event (title contains your keyword, for example "football") is sent as its kick-off time instead, so CHINH can add the pre-match meal, the FIFA 11+ warm-up and the recovery dinner. Tomorrow's busy times come too, ready for tomorrow's wake-time guidance.
+
+Add these actions to **Health Sync** before the **Text** action that builds the link:
+
+1. **Date** → Current Date → **Adjust Date** *Get Start of Day* → **Set Variable** `Today0`. **Adjust Date** `Today0` *Add 1 day* → `Tomorrow0`. **Adjust Date** `Tomorrow0` *Add 1 day* → `DayAfter0`.
+2. **Find Calendar Events** where **Start Date is between** `Today0` and `Tomorrow0`. Pick the calendars you want CHINH to plan around.
+3. **Repeat with Each** event:
+   - **If** *Title* **contains** `football`: **Get Details of Calendar Events** → *Start Date* → **Format Date** (Custom `HHmm`) → **Set Variable** `FB`.
+   - **Otherwise**: **Format Date** *Start Date* (`HHmm`) → `EvStart`; **Format Date** *End Date* (`HHmm`) → `EvEnd`; **Text** `[EvStart]-[EvEnd]` → **Add to Variable** `BusyList`.
+4. **Combine Text** `BusyList` with separator `,` → **Set Variable** `Busy`.
+5. Repeat steps 2–4 for tomorrow (**Start Date is between** `Tomorrow0` and `DayAfter0`) into `Busy1`. Tomorrow's football needs no separate handling: tomorrow's own sync will see it.
+
+**New link** (add to the end of your current link):
+```
+&busy=[Busy]&fb=[FB]&busy1=[Busy1]
+```
+
+Notes:
+- An empty `Busy` (a clear day) is fine: CHINH reads it as no busy blocks.
+- All-day events come through as 00:00–23:59. If that would block the whole day, exclude the calendar that holds them, or filter them out with **Is All Day is false** if your iOS offers it.
+- Busy times and kick-offs are stored on the day and are **never shown on the public dashboard**: the server strips them, like bed and wake times.
+- London weather needs no Shortcut work: the page fetches it from Open-Meteo itself.
+
+**Test it without the Shortcut:**
+`https://www.duychinhdinh.com/chinh-recovery#hrv=58&rhr=54&sleep=7.4&busy=0930-1030,1400-1500&fb=1900`
+
 ## 3. What happens when it runs
 
 CHINH opens, saves today's check-in and shows the plan. **There is no form to fill in.** Soreness, ankle/hip stiffness and mental energy carry over from the last time you rated them, and a banner says which day they're from.
