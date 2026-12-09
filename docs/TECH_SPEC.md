@@ -1,4 +1,6 @@
-# CHINH technical spec: build plan for Claude Code
+# Nhịp technical spec: build plan for Claude Code
+
+(Formerly CHINH; renamed 9 Dec 2026. Milestone text below keeps the old name where it is history.)
 
 The build plan for everything in `FEATURE_RESEARCH.md` and `PERSONALISATION.md`, split into milestones. **One milestone = one PR**, done in order. Each milestone lists the data changes, engine API, UI, Shortcut changes, tests and acceptance criteria.
 
@@ -6,7 +8,7 @@ The build plan for everything in `FEATURE_RESEARCH.md` and `PERSONALISATION.md`,
 
 Background reading: `FEATURE_RESEARCH.md` (the science), `PERSONALISATION.md` (what's learned from you), `SIMILAR_PRODUCTS.md` (what others do).
 
-> **Scope change, 19 Oct 2026.** CHINH now uses only what the Helio Strap measures plus the quick check-in ratings. These parts of M1–M6 were built and then **removed**; their sections below are kept as history only. Do not rebuild them.
+> **Scope change, 19 Oct 2026.** Nhịp now uses only what the Helio Strap measures plus the quick check-in ratings. These parts of M1–M6 were built and then **removed**; their sections below are kept as history only. Do not rebuild them.
 > - **M1:** calendar-aware schedule, evening check-out.
 > - **M2:** water, protein/carb and meal targets, weight, weather.
 > - **M3:** session logging, RPE load, monotony, freshness.
@@ -47,11 +49,11 @@ Existing fields stay. New fields are marked with their milestone.
 
 | Field | Type | Since | Notes |
 |---|---|---|---|
-| `date` | `"YYYY-MM-DD"` | — | key |
-| `hrv`, `rhr`, `sleepHours`, `sleepQuality`, `upper`, `lower`, `ankleHip`, `energy`, `score` | number | — | as today |
-| `directives` | string[] | — | ids fired |
-| `blocksDone`, `blocksTotal`, `drillsDone` | number | — | adherence |
-| `ratedOn`, `source`, `updatedAt` | — | — | as today |
+| `date` | `"YYYY-MM-DD"` | - | key |
+| `hrv`, `rhr`, `sleepHours`, `sleepQuality`, `upper`, `lower`, `ankleHip`, `energy`, `score` | number | - | as today |
+| `directives` | string[] | - | ids fired |
+| `blocksDone`, `blocksTotal`, `drillsDone` | number | - | adherence |
+| `ratedOn`, `source`, `updatedAt` | - | - | as today |
 | `hrvCount` | number | M0 | HRV readings the value is averaged from |
 | `hrvWindow` | `"overnight"` \| `"24h"` | M0 | how the Shortcut measured it; old days = `"24h"` |
 | `sleepQualityRatedOn` | date | M0 | when quality was last actually rated |
@@ -151,7 +153,7 @@ All parameters are optional, and v1 links keep working. The engine parses everyt
 
 ---
 
-## M0 — Fix the five gaps
+## M0 - Fix the five gaps
 
 **Goal:** stop the data limiting what CHINH can learn. No new UI except one prompt.
 
@@ -188,7 +190,7 @@ All parameters are optional, and v1 links keep working. The engine parses everyt
 
 ---
 
-## M1 — Data foundations
+## M1 - Data foundations
 
 **Goal:** collect the signals every later feature learns from.
 
@@ -255,7 +257,7 @@ export function fitScheduleToCalendar(schedule, busy, fixtures) // → { schedul
 
 ---
 
-## M2 — Morning brief (V1.2)
+## M2 - Morning brief (V1.2)
 
 **Goal:** answer today's questions directly: train, water, food, bedtime, focus, fact.
 
@@ -324,7 +326,7 @@ export function factOfTheDay(ctx, seed)                 // → { text, source } 
 
 ---
 
-## M3 — Training load & decision matrix
+## M3 - Training load & decision matrix
 
 **Goal:** heavy / as planned / reduce / recover, using trend, plan and load.
 
@@ -362,7 +364,7 @@ export function rhrFlagDays(history, today) // consecutive mornings with RHR ≥
 
 ---
 
-## M4 — Ankle numbers
+## M4 - Ankle numbers
 
 ### Engine
 ```js
@@ -382,7 +384,7 @@ export function ankleSummary(history) // per test: latest L/R, asymmetry, 4-week
 
 ---
 
-## M5 — Learning about you
+## M5 - Learning about you
 
 Values are written to `profile.learned` only when the confidence rules below are met. The UI shows default vs learned ("Sleep need: 8 h default → 8 h 25 m learned from 9 nights").
 
@@ -423,7 +425,7 @@ export function baselineShift(history)            // CUSUM on 7-day ln-HRV and R
 
 ---
 
-## M6 — Personal experiments
+## M6 - Personal experiments
 
 ```js
 export const EXPERIMENTS = [
@@ -445,7 +447,7 @@ export function experimentResult(history, experiment)     // reuses tagEffects m
 
 ---
 
-## M7 — More from your Helio Strap (strap data only)
+## M7 - More from your Helio Strap (strap data only)
 
 **Status:** M7.1–M7.4 built (`src/engine/strap.js`, `tests/strap.test.js`, `HrLoadCard`, vitals, sleep-stage bar; Shortcut guide section 2c). `profile.maxHr` is honoured by the engine but has no settings field, since settings stay wake times + weekly plan.
 
@@ -522,7 +524,7 @@ export function hrLoad(minutes)                   // Edwards TRIMP: Σ minutes_z
 
 ---
 
-## M8 — Your trainer: calisthenics + bands, rules first, AI on top
+## M8 - Your trainer: calisthenics + bands, rules first, AI on top
 
 **Owner request, 22 Oct 2026:** training takes too long; the goal is to be strong for his size, springy and mobile (move easily for football and like a fighter) and look athletic, **without** chasing size; switch to **full calisthenics with a pull-up bar, dip bars and resistance bands**, and have an AI act as a personal trainer that picks each day's exercises from his data. This brings back two things removed on 19 Oct, at the owner's request: a **session log** (needed for progression) and an **AI** (as a trainer, not a chat). Everything else on the removed list stays removed.
 
@@ -592,11 +594,11 @@ export function hrLoad(minutes)                   // Edwards TRIMP: Σ minutes_z
 
 ---
 
-## M9 — Day context: calendar, weather, data freshness (owner request, 9 Dec 2026)
+## M9 - Day context: calendar, weather, data freshness (owner request, 9 Dec 2026)
 
 **Status:** built (`src/engine/calendar.js`, `tests/calendar.test.js`; Shortcut guide section 2e).
 
-The owner brought back two things removed on 19 Oct 2026 — calendar and weather — with the goal of daily physical directives (what to train, coffee/dinner/bed/wake times) on the road to handstand, football and a healthy, flexible body. The evening check-out stays out at the owner's word, so learning stays passive: strap, calendar, weather and the M8.2 session log.
+The owner brought back two things removed on 19 Oct 2026 - calendar and weather - with the goal of daily physical directives (what to train, coffee/dinner/bed/wake times) on the road to handstand, football and a healthy, flexible body. The evening check-out stays out at the owner's word, so learning stays passive: strap, calendar, weather and the M8.2 session log.
 
 ### Shortcut contract additions (all optional)
 | Param | Example | Meaning |
@@ -624,18 +626,18 @@ Stored on today's record as `busy` / `footballAt` / `busyTomorrow` (minutes, mer
 
 ---
 
-## M10 — Daily directives: the five answers, handstand, Zone 2 (owner request, 9 Dec 2026)
+## M10 - Daily directives: the five answers, handstand, Zone 2 (owner request, 9 Dec 2026)
 
 **Status:** built (`src/engine/directives.js`, `tests/directives.test.js`, `TodayCard`; handstand ladder in `src/engine/exercises.js`).
 
-The owner asked CHINH to answer five questions every morning, each with its number: what to train today, last coffee, dinner finished by, bedtime tonight, wake tomorrow — on the road to handstand, football after ankle rehab, and a healthy, flexible body. No new logging: everything comes from the strap, the check-in, the calendar (M9) and the M8.2 session log.
+The owner asked CHINH to answer five questions every morning, each with its number: what to train today, last coffee, dinner finished by, bedtime tonight, wake tomorrow - on the road to handstand, football after ankle rehab, and a healthy, flexible body. No new logging: everything comes from the strap, the check-in, the calendar (M9) and the M8.2 session log.
 
 ### Engine (`src/engine/directives.js`, config `DAILY`)
 - **`dailySessionType`** extends `trainingDecision` (which still sets how hard) with what kind of day it is. Precedence: override, a recover decision or an RHR stop → `rest`; Active Restoration archetype or any other stop (low HRV, ankle flare) → `mobility`; a fixture that is on → `football`; a Full A/B template day → `strength` (sore legs are eased inside the session, M8.1); weekly Zone 2 target (1–2 sessions of 20–40 min, counted from logged/auto sessions and HR zone-2 minutes) unmet **and** lower-body soreness ≥ 4 or football inside its recovery window (learned hours, else 48 h) → `endurance`, low ankle impact (bike / gentle incline walk) until the return-to-football criteria are recorded in CHINH; a rest template day → `rest`. No template → not-enough-data. The day before football keeps the M8.1 rule (no Nordic, one leg round fewer) inside `buildSession`; the matrix only names it.
-- **`wakeTomorrow({busyTomorrow, sleepNeedH, chronotype, debtH, …})`**: the usual wake for tomorrow's weekday; tomorrow's first busy block pulls it earlier (block start − `prepMin` 60), but not into the sleep need (provisional bedtime + need + latency) unless sleep debt is under `lowDebtH` (1 h) — with high debt the bedtime moves earlier instead. Weekend wakes are clamped within `jetlagMaxMin` (60) of the weekday wake. `planDay` computes wake first, then the bedtime from that wake via the existing `targetBedtime` (learned sleep need, debt repay, hard tomorrow, clamped 45 min earlier / 30 min later than the 7-day average bedtime), so bed and wake always agree.
+- **`wakeTomorrow({busyTomorrow, sleepNeedH, chronotype, debtH, …})`**: the usual wake for tomorrow's weekday; tomorrow's first busy block pulls it earlier (block start − `prepMin` 60), but not into the sleep need (provisional bedtime + need + latency) unless sleep debt is under `lowDebtH` (1 h) - with high debt the bedtime moves earlier instead. Weekend wakes are clamped within `jetlagMaxMin` (60) of the weekday wake. `planDay` computes wake first, then the bedtime from that wake via the existing `targetBedtime` (learned sleep need, debt repay, hard tomorrow, clamped 45 min earlier / 30 min later than the 7-day average bedtime), so bed and wake always agree.
 - **`coffeeCutoff`**: bedtime − 8.8 h (`TARGETS.caffeineCutoffH`); a further −1 h when sleep debt ≥ 1 h or the 7-day HRV trend is below range. The reason states the numbers and that it is a population cut-off, not personalised (no caffeine intake data). The brief's cut-off uses it, so BriefCard and the Today card agree.
 - **`dinnerFinish`**: bedtime − 3 h; on football evenings (kick-off ≥ 17:00) the main meal is the pre-match meal (M9 timings) and the post-match meal stays light, finished by the standard cut-off. The schedule keeps using the standard cut-off, as before.
-- **Missing inputs** (no profile, no wake config, no bedtime) return `{status: "not-enough-data", time: null, missing, reason}` — never a fabricated time. The unlearned sleep need stays the existing 8 h default and is labelled as such.
+- **Missing inputs** (no profile, no wake config, no bedtime) return `{status: "not-enough-data", time: null, missing, reason}` - never a fabricated time. The unlearned sleep need stays the existing 8 h default and is labelled as such.
 
 ### Handstand (M8.2 progression, reused)
 - Ladder `handstand` 1–6 in `EXERCISES`: wrist prep and weight shifts → shoulder plank → chest-to-wall → kick-up to wall → short freestanding hold → freestanding hold. Timed holds; top of the range on every set in 2 sessions running moves up (`nextRung`, unchanged).
@@ -652,6 +654,64 @@ The owner asked CHINH to answer five questions every morning, each with its numb
 
 ### Tests
 `tests/directives.test.js`: matrix outcomes for archetype/direction/ankle combinations, wake pull-earlier with and without sleep-need protection, weekend jetlag clamp, coffee earlier with high debt (numbers in the reason), dinner football exception, handstand block absent on reduce/recover/sore-shoulder days, rung-up after 2 qualifying sessions, missing inputs → not-enough-data, planDay agreement (wake↔bedtime, brief↔directives) and the day-before-football leg rule. `tests/api-public.test.js`: no directive time field or value leaves the server. Two M8.1 expectations updated where the skill block legitimately changes the session: High Output keeps 8 of 9 rounds inside the 30-min budget (was 9), and the 30-min session now estimates 30 min including the 5-min skill block (was 28).
+
+---
+
+## M10.1 - Backfilled days get estimated scores (9 Dec 2026)
+
+**Why:** the 9 Dec 2026 BackFill landed raw readings in the cloud (7-day HRV/RHR/sleep trends populated) but `last30` stayed empty except today: imported days were merged with readings only and never scored, so the 30-day pattern and `avg30` had nothing to show.
+
+**Rule:** a past day with HRV, RHR and sleep readings but no score is scored on the two measured parts only - sleep duration (35) and HRV & RHR (35) - rescaled from 70 to 100 and marked `scoreEstimated: true`. Soreness and mental energy stay unknown; nothing is invented. Baselines are computed as of that morning (`computeBaselines` reads earlier days only), the sleep need is today's learned need, and days with fewer than 5 earlier readings stay unscored. Estimated days create no decision record, and they never become the ratings source for carry-over (`carryOverCheckin`, `latestRatings` skip them). `scoreBackfilledDays` runs on BackFill import and once whenever history loads with unscored past days; the cloud push uploads the new scores like any other day change. `ENGINE_VERSION` bumped to `2026-12-09-m10.1`.
+
+**Tests:** `tests/backfill-score.test.js` - worked example (baseline day, 8 h sleep = 80), no future leak, under-5-prior-days and missing-reading days stay unscored, real scores never overwritten, today never estimated, same-array no-op, ratings source skips estimated days, public 30-day pattern fills.
+
+---
+
+## M11 - Analysis: from data to decisions (owner request, 9 Dec 2026)
+
+**Why:** the strap produces plenty of data, but findings stopped at learned profile values and two tag effects. M11 (`src/engine/analysis.js`, shown in `AnalysisCard`) turns the same history into ranked drivers, habit effects, sleep patterns and a weekly digest with concrete actions. Analysis never changes the score, the weights or the decision records; it only reads.
+
+**Rules that hold everywhere:** missing data is unknown, never 0 and never "no" (a day with no calendar data is excluded from the busy-day comparison, not counted as a quiet day); every conclusion states its number and waits for its gate; below the gate the card shows progress (`n=X/8`), not a verdict. Tunable numbers live in `ANALYSIS`.
+
+**Passive tags** (`analysisTag`, exposure day D, outcomes on the mornings after D): `football` (session or kick-off on D), `hard-session` (HR load at or over 120 TRIMP, else a logged session with a failed last set or 40+ minutes), `busy-day` (busy minutes at or over 360), `irregular-bed` (that night's bedtime 45+ min from the mean of the previous 7 nights, at least 4 known), `short-sleep` (that night under 7 h), `hot-day` (stored `weatherMaxC` at or over 26 °C; the dashboard now persists the day's max temperature on the day record), `travel-day` (conservative: no strap readings at all and one busy block of 480+ min). Effects are Welch differences with 95 % CI on next-morning HRV %, resting HR and score, gated at 8 days with and 8 without (the M5 rule); a CI containing 0 reads "no clear effect".
+
+**Driver ranking** (`driverRanking`): Spearman correlation of sleep hours, bedtime, sleep midpoint, HR load, steps, busy minutes and session effort (from the workout log's easy/right/failed) against next-morning HRV %, next-morning score and same-day session quality. Session quality is 0..1: half from hitting the top of the rep target on every set, half from last-set feel. A driver is ranked from 14 pairs; strength reads strong (|r| at or over 0.5), moderate (0.3), weak (0.15), else negligible.
+
+**Sleep analytics:** a 14-day debt ledger against the learned sleep need (shortfall accumulates, surplus repays, debt never below 0); the best bedtime window from 30-minute bedtime bins scored by that morning's HRV % (a bin needs 4 nights); consistency as the SD of bedtime and wake time over 14 days (7+ nights each).
+
+**Recovery kinetics:** after football or a top-quartile HR-load day, the first morning within 7 days whose HRV z-score is back at or over -0.5 against the baseline as of the hard day. Median and range need 3 recovered events; unrecovered events count as censored, never as fast recoveries.
+
+**Predictive check:** score parts recomputed per scored, freshly rated day (`calculateRecovery` against that morning's baselines) and correlated with same-day session quality; needs 20 logged sessions. Report only: changing weights stays an owner decision.
+
+**Advice audit:** the morning decision is now stored on the day record (`decision`, `planned` from `checkinDay`; decision records unchanged). Agreement rules per type: push agrees when quality is at or over 0.6, as-planned 0.5, cap 0.4, reduce when quality is at or over 0.4 or the day stayed easy, recover when no hard session happened. A rate shows from 10 judged mornings of that type.
+
+**Weekly digest** (`weeklyDigest`): up to 5 findings `{title, finding, action}`, only from gated results (debt at or over 3 h, a moderate-or-stronger driver, a helps/hurts tag, a best bedtime window 30+ min from habit, kinetics median at or over 3 days, the predictive winner, an audit type under 60 %, sleep timing SD at or over 45 min). Actions point at the M10 directives: bedtime shifts, coffee and dinner cut-offs, Zone 2 caps, spacing hard days. With no gated finding, the digest lists what is being collected and how far each gate is.
+
+**Tests:** `tests/analysis.test.js` - tag derivation incl. unknown-vs-no, 8/8 gating, Spearman on a perfect sleep-to-HRV series, debt arithmetic, bedtime binning, kinetics on a dip-and-recover series, predictive and audit counts, digest gating both ways. `ENGINE_VERSION` bumped to `2026-12-09-m11`.
+
+---
+
+## M12 - Minimal live dashboard (owner-approved design, 9 Dec 2026)
+
+The dashboard's default surface is now the minimal Whoop/Oura-style design the owner approved from the prototype rounds: big numbers, short Vietnamese labels, almost no paragraphs. Everything that existed before (brief, Today card, recovery, directions, trend, vitals, training, schedule, mobility, HR load, Insights, Analysis, weekly review) stays reachable behind a "Chi tiết" toggle; no functionality is removed. Cards on the new surface use `m12-card` (20 px radius, hairline, soft shadow) over the existing four themes.
+
+**Surface, top to bottom:**
+1. **Live bar** (`LiveBar.jsx`): London with current weather from Open-Meteo (`current=temperature_2m,weather_code`, falling back to the daily fetch the dashboard already makes), the London clock ticking each second with the real date, and the strap sync indicator ("Đồng bộ vòng lúc HH:MM" from today's sync, else "Chưa đồng bộ hôm nay") with a pulsing dot.
+2. **"Bây giờ" strip** (`NowStrip.jsx`, owner + today only): current time window from today's directive times with a live countdown to the next milestone, body battery now, "Còn làm được gì" chips (local state only, nothing stored), and a simulated live heart rate around resting HR, labelled "mô phỏng trực tiếp".
+3. **Action hero** (`ActionHero.jsx`): today's training action from the M10 directives big and clear ("Tập Strength Full A", "+ handstand 8 phút"), the score ring with archetype, one stat line (HRV, resting HR, sleep), four time chips (last coffee with live countdown, dinner done, bedtime, wake tomorrow) tappable done, and a 7-day selector. Past days render from their records; estimated days are labelled "ước tính" and their contributors use the measured parts only.
+4. **Forecast** (`ForecastCard.jsx`, owner only): "Dự đoán sáng mai". A bedtime slider (21:30-00:30) with tomorrow's wake from the directives drives predicted HRV, resting HR and a readiness range with a one-line verdict, plus a 22:30 vs 23:30 comparison.
+5. **Graphs grid** (`GraphsGrid.jsx`): HRV and resting HR 7-day lines, sleep bars against the learned sleep need, score contributors, the 30-day heatmap (real scores incl. estimated, today outlined, estimated dotted), handstand ladder progress, and football return (0/5 until `profile.ankleCleared`, with the rehab-page note).
+6. **Personal touches** (`PersonalBits.jsx`, owner only): a sticky note (Patrick Hand stack, rotated -1.5 deg) with one line generated from today's numbers (ankle first, then legs, shoulders, sleep debt, day tone), streak counters (nights at or over sleep need, sessions this week, handstand sessions), and the "Chinh" signature footer.
+
+**Engine (`src/engine/liveday.js`, pure, clock passed in as London minutes):** `bodyBatteryNow` drains from today's score at wake to 18 at bedtime over a fixed curve (fast morning, post-lunch dip, slow evening; well past bedtime it reports charging). `dayWindow` maps now onto khung cà phê / tập luyện / thư giãn / ngủ from the directive times on a wake-anchored clock, so after-midnight bedtimes work. `nowActions` derives the chips. `liveHr` is resting HR plus a bounded two-wave drift. `streaks` and `stickyNoteLine` feed the personal strip. Tunables in `LIVEDAY`.
+
+**Forecast (`forecastTomorrow` in `analysis.js`):** least-squares lines of HRV and resting HR on sleep hours over the owner's own nights (90-day window, override days excluded; `linregress` in `util.js`). Needs 7 nights with sleep + HRV, else progress only; under 21 nights it is labelled "sơ bộ". Sleep hours come from the slider bedtime and tomorrow's wake minus the 15 min latency. Tomorrow's score uses `measuredScoreParts` (extracted from M10.1 backfill scoring: sleep 35 + HRV/RHR 35 rescaled) against tomorrow's baselines; the range recomputes the score at predicted HRV plus/minus the fit's residual SD. Bands: heavy 80+, moderate 65+, light 50+, recover below.
+
+**Public safety:** unchanged server stripping (`api/_public.js`), and the public view hides the live strip, the forecast and the sticky note, and shows the hero without time chips ("Giờ cà phê, ăn tối, ngủ và dậy được giữ riêng tư"). Visitors' directives still compute not-enough-data from the stripped profile, so no exact time can render. Tests assert a day record carrying M12-era fields serves no directive clock time.
+
+**Tests:** `tests/liveday.test.js` (battery endpoints and charging, window boundaries incl. after-midnight bedtime, chip rules, streak breaking, note priority, live HR bounds), forecast tests in `tests/analysis.test.js` (slope recovery, later bedtime never better, 7-night gate, score bounds), M12 public test in `tests/api-public.test.js`. `ENGINE_VERSION` bumped to `2026-12-09-m12`; decision records unchanged.
+
+**Not in this PR:** the M12 brief API (`GET /api/brief`) and the M8.3 training week view from the plan file; this PR is the dashboard surface only.
 
 ---
 

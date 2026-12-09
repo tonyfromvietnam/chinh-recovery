@@ -1,4 +1,4 @@
-/* M8.1 — Calisthenics + bands: the exercise library and rule-based sessions.
+/* M8.1 - Calisthenics + bands: the exercise library and rule-based sessions.
    Library and rules: docs/knowledge/calisthenics-and-bands.md. The engine decides how hard today is
    (archetype, directions, decision); this module only chooses what to do within that. */
 import { isNum, shiftKey, weekday } from "./util.js";

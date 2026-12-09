@@ -1,5 +1,5 @@
 /* =========================================================================
-   POST /api/ingest — the morning sync without a browser.
+   POST /api/ingest - the morning sync without a browser.
    The Shortcut sends the same link it would open in Safari (or the readings as JSON). This scores the
    day with the same engine the app uses, saves the day records and keeps an immutable decision record.
    Storage is passed in (`db`) so this file is tested with node:test and no network.
@@ -45,7 +45,7 @@ export async function handleIngest({ method, headers = {}, body, env = {}, db, n
     try { parsedBody = JSON.parse(body); } catch { return reply(400, { error: "Body isn't valid JSON." }); }
   }
   const synced = parseSyncHash(toHash(parsedBody));
-  if (!synced) return reply(400, { error: "No readings found. Send the CHINH link, or hrv / rhr / sleep." });
+  if (!synced) return reply(400, { error: "No readings found. Send the Nhịp link, or hrv / rhr / sleep." });
 
   const userId = env.OWNER_USER_ID;
   const today = londonDate(now);

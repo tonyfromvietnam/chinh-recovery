@@ -1,4 +1,4 @@
-/* Tests for M10 — daily directives, handstand ladder, progress data (docs/TECH_SPEC.md).
+/* Tests for M10 - daily directives, handstand ladder, progress data (docs/TECH_SPEC.md).
    Invented data only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -279,7 +279,7 @@ test("planDay: a low-HRV morning gives mobility with no handstand block, and the
   assert.equal(d.daily.handstand.block.included, false);
   const record = buildDecision({ plan: d, checkin: { ...base, hrv: 38 }, today: MON, source: "test", now: Date.UTC(2026, 9, 19, 7, 0) });
   assert.equal(record.engine, ENGINE_VERSION);
-  assert.match(ENGINE_VERSION, /m10/);
+  assert.match(ENGINE_VERSION, /nhip/);
   assert.equal(record.daily.train.type, "mobility");
   assert.ok(record.daily.coffee.time);
   assert.match(record.daily.wakeTomorrow.reason, /usual wake 07:00/);

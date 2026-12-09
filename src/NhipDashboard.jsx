@@ -5,31 +5,42 @@ import {
 import {
   Moon, HeartPulse, Activity, Sun, Dumbbell, Brain, Wind, ShoppingCart,
   BedDouble, Footprints, ClipboardCheck, X, Zap, BookOpen, Utensils,
-  Target, AlertOctagon, SlidersHorizontal, CheckCircle2, RefreshCw, CalendarRange, Cloud, CloudOff, LogOut, Mail, Settings,
+  Target, AlertOctagon, SlidersHorizontal, CheckCircle2, RefreshCw, CalendarRange, Cloud, CloudOff, LogOut, Mail, Settings, ChevronDown,
 } from "lucide-react";
 import {
-  planDay, parseSyncHash, parseBackfillHash, mergeBackfill, upsertDay, dateKey, weeklyReview,
+  planDay, parseSyncHash, parseBackfillHash, mergeBackfill, scoreBackfilledDays, upsertDay, dateKey, weeklyReview,
   getArchetype, MOBILITY_DAY_MIN_DRILLS, mergeHistories, changedDays, latestRatings,
   learnProfile, applyWorkoutLog, markExtraDone, exerciseById,
   DEFAULT_CHECKIN, overnightOf, calendarOf, checkinDay, ingestSync, buildDecision,
   coachInput, coachConstraints, validateSession, sessionFromCoach,
+  shiftKey, toMin, computeBaselines, calculateRecovery, measuredScoreParts, daySession,
+  streaks, stickyNoteLine,
 } from "./engine.js";
 
-// The app is served both at chinh-recovery.vercel.app and under www.duychinhdinh.com/chinh-recovery
-const API_BASE = typeof location !== "undefined" && location.pathname.startsWith("/chinh-recovery") ? "/chinh-recovery/api" : "/api";
+// The app is served at chinh-recovery.vercel.app and under www.duychinhdinh.com/nhip
+// (the old /chinh-recovery path redirects to /nhip; both prefixes are accepted here)
+const API_BASE = typeof location !== "undefined" && location.pathname.startsWith("/nhip") ? "/nhip/api"
+  : typeof location !== "undefined" && location.pathname.startsWith("/chinh-recovery") ? "/chinh-recovery/api" : "/api";
 import { tone } from "./theme.js";
 import { supabase, pullDays, pushDays, pullProfile, pushProfile, pushDecision } from "./supabase.js";
 import { Card, Eyebrow, MiniRing, Checkbox, Chips } from "./components/ui.jsx";
 import BriefCard, { BriefSetupCard } from "./components/BriefCard.jsx";
 import SettingsModal from "./components/SettingsModal.jsx";
 import InsightsCard from "./components/InsightsCard.jsx";
+import AnalysisCard from "./components/AnalysisCard.jsx";
 import HrLoadCard from "./components/HrLoadCard.jsx";
 import TrainingCard from "./components/TrainingCard.jsx";
 import TodayCard from "./components/TodayCard.jsx";
 import Ribbon from "./components/Ribbon.jsx";
+import LiveBar from "./components/LiveBar.jsx";
+import NowStrip from "./components/NowStrip.jsx";
+import ActionHero from "./components/ActionHero.jsx";
+import ForecastCard from "./components/ForecastCard.jsx";
+import GraphsGrid, { buildSeries7, buildHeatmap } from "./components/GraphsGrid.jsx";
+import { StickyNote, StreakRow, SignatureFooter } from "./components/PersonalBits.jsx";
 
 /* =========================================================================
-   Storage (on this device only — wrapped so private mode never crashes)
+   Storage (on this device only - wrapped so private mode never crashes)
    ========================================================================= */
 const KEYS = {
   history: "chinh-history", checkin: "chinh-checkin", done: (d) => `chinh-done-${d}`, sync: "chinh-last-sync",
@@ -128,7 +139,7 @@ function ConfidenceBadge({ confidence }) {
 const STAGE_COLOR = { get deep() { return tone("#6366f1"); }, get core() { return tone("#38bdf8"); }, get rem() { return tone("#a78bfa"); } };
 const hm = (min) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} m`;
 
-/* M7.4 — display only: consumer sleep staging isn't accurate enough to score or act on */
+/* M7.4 - display only: consumer sleep staging isn't accurate enough to score or act on */
 function SleepStages({ stages }) {
   return (
     <div className="mt-4">
@@ -304,7 +315,7 @@ function VitalsStrip({ c, result, baselines, sleepDebt, activity, spo2 }) {
     { label: "Sleep", value: c.sleepHours.toFixed(1), unit: "h", sub: sleepDebt > 0 ? `${sleepDebt} h debt (3 nights)` : "No sleep debt", icon: Moon },
     { label: "HRV", value: c.hrv, unit: "ms", sub: `${sign(result.hrvZ)} SD vs ${Math.round(baselines.hrv.mean)} ms normal`, icon: HeartPulse },
     { label: "Resting HR", value: c.rhr, unit: "bpm", sub: `${sign(result.rhrDelta)} vs ${Math.round(baselines.rhr.mean)} bpm normal`, icon: Activity },
-    { label: "Ankle / hips", value: c.ankleHip, unit: "/5", sub: c.ankleHip >= 4 ? "Stiff — prioritise" : "Manageable", icon: Footprints },
+    { label: "Ankle / hips", value: c.ankleHip, unit: "/5", sub: c.ankleHip >= 4 ? "Stiff - prioritise" : "Manageable", icon: Footprints },
     ...extra,
   ];
   return (
@@ -654,7 +665,7 @@ function Slider({ id, label, value, min, max, step = 1, unit = "", onChange, hin
         <span className="font-mono text-sm tabular-nums text-cyan-300">{value}{unit}</span>
       </div>
       <input id={id} type="range" min={min} max={max} step={step} value={value}
-        onChange={(e) => onChange(Number(e.target.value))} className="chinh-range mt-2 w-full" />
+        onChange={(e) => onChange(Number(e.target.value))} className="nhip-range mt-2 w-full" />
       {hint && <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">{hint}</p>}
     </div>
   );
@@ -763,7 +774,7 @@ function CheckInModal({ initial, synced, history, today, profile, onClose, onSub
 /* =========================================================================
    Main dashboard
    ========================================================================= */
-export default function CHINHDashboard() {
+export default function NhipDashboard() {
   const today = dateKey();
   const [history, setHistory] = useState(() => load(KEYS.history, []));
   // Per-day fields (override) live on the day record, never in the carried-over check-in
@@ -778,6 +789,8 @@ export default function CHINHDashboard() {
   const [syncOpen, setSyncOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [restedPrompt, setRestedPrompt] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(today);
+  const [showDetails, setShowDetails] = useState(false);
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(!supabase);
   // Public read-only view (api/public): a visitor who isn't signed in and has no data of their own sees the
@@ -802,6 +815,13 @@ export default function CHINHDashboard() {
   }, [today]);
 
   const todayDay = useMemo(() => history.find((h) => h.date === today) || null, [history, today]);
+
+  // M11: keep today's max temperature on the day record so the hot-day analysis has data
+  useEffect(() => {
+    if (!weather || !Number.isFinite(weather.maxTempC) || !todayDay) return;
+    const v = Math.round(weather.maxTempC * 10) / 10;
+    if (todayDay.weatherMaxC !== v) setHistory((h) => upsertDay(h, { date: today, weatherMaxC: v }));
+  }, [weather, todayDay, today]);
   // Visitors get the owner's sleep need from the server (it's learned from bed/wake times they never receive)
   const learned = useMemo(() => ({ ...learnProfile(history, today), ...(viewer?.learned || {}) }), [history, today, viewer]);
   const fullProfile = useMemo(() => (profile ? { ...profile, learned } : null), [profile, learned]);
@@ -879,9 +899,11 @@ export default function CHINHDashboard() {
     if (backfill) {
       clearHash();
       const past = backfill.filter((d) => d.date < today);
-      setHistory((h) => mergeBackfill(h, past));
+      const merged = scoreBackfilledDays(mergeBackfill(history, past), today, { sleepNeedH: learnProfile(history, today).sleepNeedH });
+      setHistory(merged);
       const withHrv = past.filter((d) => Number.isFinite(d.hrv)).length;
-      setNotice(`Imported ${past.length} days from Apple Health (${withHrv} with HRV). Your baselines now use your own history.`);
+      const estimated = merged.filter((d) => d.scoreEstimated && past.some((p) => p.date === d.date)).length;
+      setNotice(`Imported ${past.length} days from Apple Health (${withHrv} with HRV). ${estimated} past days scored from their readings (estimated: sleep + HRV/RHR only). Your baselines now use your own history.`);
       return;
     }
 
@@ -917,6 +939,14 @@ export default function CHINHDashboard() {
   useEffect(() => { if (!viewer) save(KEYS.checkin, checkin); }, [checkin, viewer]);
   useEffect(() => { if (!viewer) save(KEYS.done(today), done); }, [done, today, viewer]);
   useEffect(() => { if (!viewer) save(KEYS.history, history); }, [history, viewer]);
+
+  // Backfilled days arrive with readings but no score. Score the unscored past days once
+  // (estimated, measured parts only); the cloud push below uploads the new scores.
+  useEffect(() => {
+    if (viewer) return;
+    const scored = scoreBackfilledDays(history, today, { sleepNeedH: learned.sleepNeedH });
+    if (scored !== history) setHistory(scored);
+  }, [history, today, viewer, learned.sleepNeedH]);
 
   const rateRested = (q) => {
     commitCheckin({ ...checkin, sleepQuality: q, sleepQualityRatedOn: today });
@@ -1090,21 +1120,66 @@ export default function CHINHDashboard() {
   const checkedInToday = history.some((h) => h.date === today && Number.isFinite(h.score));
   const hasCheckins = history.some((h) => Number.isFinite(h.score));
 
+
+  // ---- M12 minimal surface view model: today from planDay, past days from their records
+  const isTodaySel = selectedDate === today;
+  const selRecord = history.find((h) => h.date === selectedDate) || null;
+  const todayLive = { date: today, hrv: checkin.hrv, rhr: checkin.rhr, sleepHours: checkin.sleepHours, score: result.score };
+  const dayDots = buildSeries7(history, today, todayLive).map((d) => ({
+    date: d.date, score: d.score,
+    label: d.date === today ? "Nay" : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(`${d.date}T12:00:00`).getDay()],
+  }));
+  const series7 = buildSeries7(history, selectedDate, isTodaySel ? todayLive : null);
+  const heatmap = buildHeatmap(history, today, result.score);
+  const PART_VI = { sleep: "Ngủ", autonomic: "HRV và nhịp tim", soreness: "Đau mỏi", mental: "Năng lượng" };
+  const PART_COLOR = { sleep: "#818cf8", autonomic: "#22e58b", soreness: "#facc15", mental: "#22d3ee" };
+  const partsVi = (parts) => parts.map((p) => ({ ...p, labelVi: PART_VI[p.key] ?? p.label, color: PART_COLOR[p.key] ?? "#22d3ee" }));
+  const selParts = (() => {
+    if (isTodaySel) return partsVi(result.parts);
+    if (!selRecord) return [];
+    const b = computeBaselines(history, selectedDate, selRecord);
+    const rated = [selRecord.upper, selRecord.lower, selRecord.ankleHip, selRecord.energy].every(Number.isFinite);
+    if (rated && !selRecord.scoreEstimated) {
+      return partsVi(calculateRecovery(selRecord, b, { sleepNeedH: learned.sleepNeedH ?? undefined, today: selectedDate }).parts);
+    }
+    const m = measuredScoreParts(selRecord, b, learned.sleepNeedH);
+    return m ? partsVi([
+      { key: "sleep", label: "Sleep", weight: 35, value: m.sleep },
+      { key: "autonomic", label: "HRV & RHR", weight: 35, value: m.autonomic },
+    ]) : [];
+  })();
+  const plannedType = (planned) => ({ "full-a": "strength", "full-b": "strength", upper: "strength", lower: "strength", zone2: "endurance", football: "football", rest: "rest", mobility: "mobility" }[planned] ?? null);
+  const heroView = isTodaySel
+    ? { score: result.score, archetype, train: day.daily?.train ?? null, handstandBlock: day.daily?.handstand?.block ?? null,
+        stats: { hrv: checkin.hrv, rhr: checkin.rhr, sleepHours: checkin.sleepHours }, daily: day.daily, estimated: false, isToday: true }
+    : { score: selRecord?.score ?? null,
+        archetype: selRecord?.score != null ? getArchetype(selRecord.score) : { label: "CHƯA CÓ ĐIỂM", color: "#94a3b8" },
+        train: selRecord ? { type: daySession(selRecord)?.type ?? plannedType(selRecord.planned), label: daySession(selRecord)?.label ?? selRecord.planned ?? null } : null,
+        handstandBlock: null,
+        stats: { hrv: selRecord?.hrv ?? null, rhr: selRecord?.rhr ?? null, sleepHours: selRecord?.sleepHours ?? null },
+        daily: null, estimated: !!selRecord?.scoreEstimated, isToday: false,
+        dateLabel: shortDay(selectedDate) };
+  const wakeTodayMin = toMin(todayDay?.wakeTime) ?? toMin(profile?.usualWake);
+  const drillsRemaining = drills.filter((d) => !done[d.id]).length;
+  const sessionDoneToday = (todayDay?.workout?.exercises || []).length > 0;
+  const streakData = streaks(history, today, { sleepNeedH: learned.sleepNeedH });
+  const note = stickyNoteLine({ checkin: dayCheckin, score: result.score, debtH: day.sleepDebt });
+
   const review = useMemo(() => weeklyReview(history, today), [history, today]);
 
   return (
     <div className="min-h-screen bg-page text-slate-100">
       <Ribbon active="health" />
 
-      <div className="chinh-gutter relative mx-auto max-w-6xl py-6 sm:py-10">
+      <div className="nhip-gutter relative mx-auto max-w-6xl py-6 sm:py-10">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-400">
               <Target size={22} color={tone("#0b1220")} strokeWidth={2.5} />
             </div>
             <div>
-              <h1 className="font-display text-2xl font-bold tracking-[0.12em]">CHINH</h1>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">{longDate}</p>
+              <h1 className="font-display text-2xl font-bold tracking-[0.12em]">Nhịp</h1>
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">Nhịp tim, nhịp sống · {longDate}</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1167,6 +1242,52 @@ export default function CHINHDashboard() {
           </p>
         )}
 
+        <div className="mt-4">
+          <LiveBar weather={weather} syncAt={healthSync ? Date.parse(healthSync.at) : null} viewer={!!viewer} />
+        </div>
+
+        {!viewer && isTodaySel && day.daily && (
+          <div className="mt-4">
+            <NowStrip daily={day.daily} score={result.score} rhr={checkin.rhr}
+              drillsRemaining={drillsRemaining} sessionDone={sessionDoneToday} wakeMin={wakeTodayMin} />
+          </div>
+        )}
+        {!isTodaySel && (
+          <p className="mt-4 font-mono text-[11px] text-slate-500">Đang xem ngày cũ: {shortDay(selectedDate)}. Thẻ trực tiếp chỉ hiện cho hôm nay.</p>
+        )}
+
+        <div className="mt-4">
+          <ActionHero view={heroView} days={dayDots} selected={selectedDate} onSelect={setSelectedDate} hideTimes={!!viewer} />
+        </div>
+
+        {!viewer && isTodaySel && day.daily && (
+          <div className="mt-4">
+            <ForecastCard history={history} today={today} daily={day.daily} sleepNeedH={learned.sleepNeedH} />
+          </div>
+        )}
+
+        <div className="mt-4">
+          <GraphsGrid series7={series7} parts={selParts} heatmap={heatmap}
+            handstand={day.daily?.handstand} football={day.daily?.football}
+            ankleCleared={profile?.ankleCleared === true}
+            sleepNeedH={learned.sleepNeedH ?? 8}
+            selectedLabel={isTodaySel ? "hôm nay" : shortDay(selectedDate)} />
+        </div>
+
+        {!viewer && (
+          <div className="mt-4 flex flex-wrap items-start gap-4">
+            <StickyNote note={note} dateLabel={shortDate} />
+            <div className="min-w-0 flex-1 pt-2"><StreakRow streaks={streakData} /></div>
+          </div>
+        )}
+
+        <button onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.02] py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.05] focus-visible:ring-2 focus-visible:ring-cyan-300">
+          Chi tiết: kế hoạch, buổi tập, phân tích
+          <ChevronDown size={16} className={`transition-transform ${showDetails ? "rotate-180" : ""}`} />
+        </button>
+
+        {showDetails && (<>
         <div className="mt-6">
           {day.brief
             ? <BriefCard brief={day.brief} archetype={archetype} result={result} hideTimes={!!viewer} onOpenSettings={viewer ? undefined : () => setSettingsOpen(true)} />
@@ -1213,6 +1334,10 @@ export default function CHINHDashboard() {
         </div>
 
         <div className="mt-4">
+          <AnalysisCard history={history} today={today} />
+        </div>
+
+        <div className="mt-4">
           <WeeklyReviewCard review={review} />
         </div>
 
@@ -1223,6 +1348,9 @@ export default function CHINHDashboard() {
             ? "Synced to your database. Visitors can see it read-only if the public dashboard is on."
             : "Your data stays in this browser on this device. Nothing is uploaded unless you turn on sync."}
         </p>
+        </>)}
+
+        <SignatureFooter viewer={!!viewer} />
       </div>
 
       {syncOpen && supabase && (

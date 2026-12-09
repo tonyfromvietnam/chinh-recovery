@@ -1,4 +1,4 @@
-/* M7.1 — Training load from the strap's heart-rate zones (Edwards TRIMP). Automatic: nothing is logged by hand. */
+/* M7.1 - Training load from the strap's heart-rate zones (Edwards TRIMP). Automatic: nothing is logged by hand. */
 import React from "react";
 import { tone } from "../theme.js";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, ReferenceLine } from "recharts";

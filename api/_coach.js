@@ -1,5 +1,5 @@
 /* =========================================================================
-   POST /api/coach — the AI trainer (TECH_SPEC M8.4).
+   POST /api/coach - the AI trainer (TECH_SPEC M8.4).
    The app sends today's summary (`coachInput`) and limits (`coachConstraints`); this checks the caller is the
    owner, claims one of today's requests, asks Claude for a session and runs the validator on the answer.
    Auth, the usage counter and Claude are passed in, so this file is tested with node:test and no network.

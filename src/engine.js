@@ -1,8 +1,8 @@
 /* =========================================================================
-   CHINH recovery engine — pure functions, no React. Run tests with `npm test`.
+   Nhịp recovery engine - pure functions, no React. Run tests with `npm test`.
 
    Data flow:
-   Helio Strap → Zepp → Apple Health → iOS Shortcut → CHINH (#hrv=…&rhr=…&sleep=…)
+   Helio Strap → Zepp → Apple Health → iOS Shortcut → Nhịp (#hrv=…&rhr=…&sleep=…)
    → history (on device) → rolling baselines → score → archetype → directions + plan
    ========================================================================= */
 
@@ -31,6 +31,8 @@ export * from "./engine/ingest.js";
 export * from "./engine/coach.js";
 export * from "./engine/calendar.js";
 export * from "./engine/directives.js";
+export * from "./engine/analysis.js";
+export * from "./engine/liveday.js";
 
 export const SLEEP_TARGET_H = 8;
 export const BASELINE_WINDOW_DAYS = 30;
@@ -181,6 +183,55 @@ export function mergeBackfill(history, days) {
     out = upsertDay(out, { ...d, ...prev, date: d.date, source: prev.source || "backfill" });
   }
   return out;
+}
+
+/* ---------- 2b. Scoring backfilled days ----------
+   Backfill brings readings, not ratings, so a backfilled day can only be scored on the two
+   measured parts of the recovery score: sleep duration (35) and HRV & RHR (35). Soreness and
+   mental energy stay unknown - the measured 70 is rescaled to 100 and the day is marked
+   scoreEstimated, never dressed up as a real check-in score. Baselines are computed as of that
+   morning (computeBaselines only reads earlier days), so no future data leaks into a past
+   score; the sleep need is today's learned need, a property of the person, not of that
+   morning. Days with fewer than BASELINE_MIN_DAYS earlier readings stay unscored: unknown,
+   not zero. Estimated days create no decision record - no decision was made that morning. */
+export const BACKFILL_SCORE = { sleepWeight: 35, autonomicWeight: 35 };
+
+/* The two measured score parts (sleep duration, HRV/RHR vs baselines) and the score they make
+   on their own, rescaled to 100. Shared by backfill scoring (M10.1) and the M12 forecast, so a
+   predicted morning is scored exactly like an estimated past day. */
+export function measuredScoreParts({ sleepHours, hrv, rhr }, baselines, sleepNeedH = null) {
+  if (!(hrv > 0) || !isNum(rhr) || !isNum(sleepHours)) return null;
+  if (!baselines || !isNum(baselines.hrv?.lnMean) || !isNum(baselines.rhr?.mean)) return null;
+  const need = isNum(sleepNeedH) ? sleepNeedH : SLEEP_TARGET_H;
+  const sleep = clamp01(sleepHours / need);
+  const hrvZ = (Math.log(hrv) - baselines.hrv.lnMean) / baselines.hrv.lnSd;
+  const rhrZ = (rhr - baselines.rhr.mean) / baselines.rhr.sd;
+  const autonomic = clamp01((hrvZ + 1.5) / 2.5) * 0.6 + clamp01((1.5 - rhrZ) / 2.5) * 0.4;
+  const { sleepWeight: ws, autonomicWeight: wa } = BACKFILL_SCORE;
+  return { sleep, autonomic, score: Math.round(((sleep * ws + autonomic * wa) / (ws + wa)) * 100) };
+}
+
+export function scoreBackfilledDay(day, history, opts = {}) {
+  if (!day || isNum(day.score)) return null;
+  const b = computeBaselines(history, day.date, opts.manual);
+  if (b.source !== "rolling") return null;
+  const parts = measuredScoreParts(day, b, opts.sleepNeedH);
+  if (!parts) return null;
+  return { ...day, score: parts.score, scoreEstimated: true };
+}
+
+/* Score every unscored past day that has the readings for it. Returns the same array when
+   nothing changed, so callers can skip the save. */
+export function scoreBackfilledDays(history, today, opts = {}) {
+  let changed = false;
+  const out = history.map((h) => {
+    if (h.date >= today) return h;
+    const scored = scoreBackfilledDay(h, history, opts);
+    if (!scored) return h;
+    changed = true;
+    return scored;
+  });
+  return changed ? out : history;
 }
 
 export function upsertDay(history, entry) {
@@ -609,7 +660,7 @@ export function planDay({ checkin, history, today, profile = null, weather = nul
     : null;
   if (session && !session.recovery) {
     schedule = schedule.map((i) => (i.slot !== "training" ? i : { ...i, type: "training", dur: session.minutes,
-      title: `${session.label} · ${session.minutes} min${{ cap: " — cap at RPE 8", push: " — push", reduce: " — reduced" }[decision?.decision] ?? ""}`,
+      title: `${session.label} · ${session.minutes} min${{ cap: " - cap at RPE 8", push: " - push", reduce: " - reduced" }[decision?.decision] ?? ""}`,
       detail: `${session.skill ? `Handstand skill ${session.skill.minutes} min first. ` : ""}${session.blocks.map((b) => b.pair.map((p) => p.name).join(" + ")).join(" · ")}. ${decision?.detail ?? ""}`.trim() }));
   }
 
@@ -763,7 +814,7 @@ export function weeklyReview(history, today) {
     planPct: blocksTotal ? Math.round((blocksDone / blocksTotal) * 100) : null,
     mobilityDays: tracked.filter((h) => (h.drillsDone || 0) >= MOBILITY_DAY_MIN_DRILLS).length };
 
-  // How often each direction fired — the evidence for tuning THRESHOLDS
+  // How often each direction fired - the evidence for tuning THRESHOLDS
   const counts = {};
   week.forEach((h) => (h.directives || []).forEach((id) => { counts[id] = (counts[id] || 0) + 1; }));
   const fired = Object.entries(counts)
@@ -855,10 +906,11 @@ export function changedDays(history, synced) {
   return history.filter((d) => synced.get(d.date) !== JSON.stringify(d));
 }
 
-/* The ratings from the newest scored day, so a second device shows the same check-in. */
+/* The ratings from the newest scored day, so a second device shows the same check-in.
+   Estimated backfill scores carry no ratings, so they never count as the ratings source. */
 const RATING_KEYS = ["sleepHours", "sleepQuality", "hrv", "rhr", "upper", "lower", "ankleHip", "energy"];
 export function latestRatings(history) {
-  const last = [...history].reverse().find(hasScore);
+  const last = [...history].reverse().find((d) => hasScore(d) && !d.scoreEstimated);
   if (!last) return null;
   return Object.fromEntries(RATING_KEYS.filter((k) => Number.isFinite(last[k])).map((k) => [k, last[k]]));
 }

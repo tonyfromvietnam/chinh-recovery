@@ -1,4 +1,4 @@
-/* M2 — The morning brief: training call, bedtime and cut-offs, one focus and a fact.
+/* M2 - The morning brief: training call, bedtime and cut-offs, one focus and a fact.
    Every number traces back to docs/FEATURE_RESEARCH.md. */
 import { toMin, fromMin, eveningMin, isHHMM, isNum, mean, round1, weekday, shiftKey, hashSeed, clamp } from "./util.js";
 

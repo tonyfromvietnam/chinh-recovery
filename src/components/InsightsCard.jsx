@@ -1,4 +1,4 @@
-/* M5 — What CHINH has learned about you from the strap: sleep need, body clock, football recovery (M7.1), habit effects, baseline shifts. */
+/* M5 - What Nhịp has learned about you from the strap: sleep need, body clock, football recovery (M7.1), habit effects, baseline shifts. */
 import React, { useMemo, useState } from "react";
 import { Sparkles, TrendingUp, TrendingDown } from "lucide-react";
 import { Card, CardHeader, Chips, VERDICT_TONE } from "./ui.jsx";
@@ -52,7 +52,7 @@ export default function InsightsCard({ history, today }) {
 
   return (
     <Card className="p-5 sm:p-6">
-      <CardHeader eyebrow="Personal insights" title="What CHINH has learned about you"
+      <CardHeader eyebrow="Personal insights" title="What Nhịp has learned about you"
         sub="Values switch from the research default to yours only once there's enough data." right={<Sparkles size={20} className="text-amber-300" />} />
 
       {shift.ready && shift.hrv?.shifted && (

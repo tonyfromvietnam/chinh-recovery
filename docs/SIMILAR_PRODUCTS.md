@@ -1,16 +1,16 @@
-# Similar products: what CHINH can learn
+# Similar products: what Nhịp can learn
 
-Researched 19 Oct 2026. For each product: what it does that matters for CHINH, the specific mechanic worth copying (or avoiding), and where it lands in `TECH_SPEC.md`.
+Researched 19 Oct 2026. For each product: what it does that matters for Nhịp, the specific mechanic worth copying (or avoiding), and where it lands in `TECH_SPEC.md`.
 
 ## At a glance
 
-| Product | Category | Best idea for CHINH | Spec |
+| Product | Category | Best idea for Nhịp | Spec |
 |---|---|---|---|
 | WHOOP | Wearable + subscription | Journal → "behaviour impact" on recovery after 5 yes / 5 no days | M5 |
 | Bevel | Apple Health app | RMSSD over the full sleep window; no hardware of its own | M0 |
 | HRV4Training | HRV app (research-led) | Judge against a ~2-month **normal range**, not day-to-day change | M3 |
 | Garmin | Wearable | Readiness includes **remaining recovery time** and **acute load**; honest "initialising" state | M1, M3 |
-| Athlytic | Apple Health app | Warning case: cardiac-only recovery misses muscular fatigue | — (CHINH already rates soreness) |
+| Athlytic | Apple Health app | Warning case: cardiac-only recovery misses muscular fatigue | - (Nhịp already rates soreness) |
 | Gentler Streak | Apple Health app | Rest days count; **"Go Gentler"** override for illness or stress | M1 |
 | RISE | Sleep app | Sleep need + sleep debt → bedtime that **shifts gradually** | M2, M5 |
 | MacroFactor | Nutrition | Expenditure from **trended weight + intake**, adherence-neutral | M2 (optional) |
@@ -28,7 +28,7 @@ Researched 19 Oct 2026. For each product: what it does that matters for CHINH, t
 - **Advanced Labs and Healthspan:** blood panels with biomarkers shown as Optimal / Sufficient / Out of Range against the Sleep, Strain and Fitness pillars, refreshed every 90 days.
 - **AI coach with "My Memory":** stores your goals and routines, which you can view, edit or turn off.
 
-**Learn:** behaviour-impact insights are WHOOP's most personal feature, and CHINH can do it for free with the evening check-out tags. Use a **stricter minimum (8/8)** and show a confidence interval; WHOOP's 5/5 is very little data. For any AI memory, copy the transparency: you can see and edit what it holds.
+**Learn:** behaviour-impact insights are WHOOP's most personal feature, and Nhịp can do it for free with the evening check-out tags. Use a **stricter minimum (8/8)** and show a confidence interval; WHOOP's 5/5 is very little data. For any AI memory, copy the transparency: you can see and edit what it holds.
 
 ### Bevel
 - Builds on Apple Health data with no hardware of its own.
@@ -48,14 +48,14 @@ Researched 19 Oct 2026. For each product: what it does that matters for CHINH, t
 - **HRV Status:** a **60-day baseline** that needs **at least 19 nights** to start. Until then it says plainly that it's initialising.
 
 **Learn:**
-1. Load and time since your last hard session belong in today's decision. CHINH gets these from session-RPE and the football recovery profile.
+1. Load and time since your last hard session belong in today's decision. Nhịp gets these from session-RPE and the football recovery profile.
 2. Show an explicit **"learning your baseline: 12/19 nights"** state instead of confident numbers built on thin data.
 
 ### Athlytic (warning case)
 - Recovery from HRV and resting HR, plus an Apple Watch exertion target.
 - A reviewer noted it can show **full recovery while muscles are still fatigued**, because it's cardiac-only. Its "machine learning" also showed no visible effect after a month.
 
-**Learn:** keep CHINH's soreness and ankle taps; they cover what heart data can't see. Don't claim "AI" unless something visibly adapts.
+**Learn:** keep Nhịp's soreness and ankle taps; they cover what heart data can't see. Don't claim "AI" unless something visibly adapts.
 
 ### Gentler Streak
 - **Activity Path:** places you between Rest and Active each day, from HRV, resting HR, sleep and recent workouts. Calibration takes about **3–4 weeks**.
@@ -63,13 +63,13 @@ Researched 19 Oct 2026. For each product: what it does that matters for CHINH, t
 - **"Go Gentler"** toggle: you tell it you're ill or stressed, and it adjusts without punishing you.
 - Calm, non-guilt tone.
 
-**Learn:** add a **"Feeling ill / high stress"** override. It forces a restoration plan and **excludes that day from baselines**, so a cold doesn't distort a month of normal values. CHINH's streaks (mobility, adherence) should count a correctly taken rest day as a success.
+**Learn:** add a **"Feeling ill / high stress"** override. It forces a restoration plan and **excludes that day from baselines**, so a cold doesn't distort a month of normal values. Nhịp's streaks (mobility, adherence) should count a correctly taken rest day as a success.
 
 ### Oura
 - Readiness shown with **contributors** (what pulled it up or down).
 - An AI advisor over your data, plus labs.
 
-**Learn:** CHINH already shows its score breakdown. Make each contributor tappable, showing "what changed vs your normal".
+**Learn:** Nhịp already shows its score breakdown. Make each contributor tappable, showing "what changed vs your normal".
 
 ---
 
@@ -79,7 +79,7 @@ Researched 19 Oct 2026. For each product: what it does that matters for CHINH, t
 - Estimates **sleep need** and tracks **sleep debt**, then sets a bedtime that **shifts earlier gradually** when you need more sleep.
 - Shows a **"Wake Zone"** and a roughly one-hour **"melatonin window"** predicted from phone use and light exposure.
 
-**Learn:** the gradual shift backs up the spec's 45-minute clamp. CHINH can't estimate melatonin timing (no light or phone-use data), so it shouldn't pretend to. Instead, use **chronotype from your own sleep timing** (M5) to set where the bedtime target sits.
+**Learn:** the gradual shift backs up the spec's 45-minute clamp. Nhịp can't estimate melatonin timing (no light or phone-use data), so it shouldn't pretend to. Instead, use **chronotype from your own sleep timing** (M5) to set where the bedtime target sits.
 
 ---
 
@@ -113,16 +113,16 @@ Researched 19 Oct 2026. For each product: what it does that matters for CHINH, t
 - **Estimated 1RM** (Epley and similar), max-effort sets to refresh it, and **reps in reserve** shaping the next session.
 - Hypertrophy at 10–20 working sets per muscle per week.
 
-**Learn:** CHINH's weekly template plus logged sessions can give a simple **"fresh / recovering"** state for upper, lower and ankle-chain. That's M3. Per-exercise e1RM is out of scope: CHINH uses strap data, not a lifting log.
+**Learn:** Nhịp's weekly template plus logged sessions can give a simple **"fresh / recovering"** state for upper, lower and ankle-chain. That's M3. Per-exercise e1RM is out of scope: Nhịp uses strap data, not a lifting log.
 
 ---
 
-## What none of them do (CHINH's edge)
+## What none of them do (Nhịp's edge)
 
-1. **Hour-by-hour plan rewritten from the data.** The others give a score and generic advice; CHINH changes the actual schedule.
+1. **Hour-by-hour plan rewritten from the data.** The others give a score and generic advice; Nhịp changes the actual schedule.
 2. **Rehab-specific logic.** Ankle stiffness counts double, and objective ankle tests track progress left vs right.
 3. **Football-specific recovery window** learned from your own matches.
-4. **Structured personal experiments.** WHOOP and Bearable correlate after the fact; CHINH can *run* an alternating protocol and test it.
+4. **Structured personal experiments.** WHOOP and Bearable correlate after the fact; Nhịp can *run* an alternating protocol and test it.
 5. **Transparent and testable.** Every rule is in `engine.js` with a test and a stated trigger. Garmin, WHOOP and Athlytic don't disclose their weightings.
 
 ## Sources

@@ -1,5 +1,5 @@
 /* Colour themes shared with www.duychinhdinh.com: same names, same palettes, same saved choice.
-   CHINH runs under that domain (/chinh-recovery), so a theme picked on the homepage carries over here.
+   Nhịp runs under that domain (/nhip), so a theme picked on the homepage carries over here.
    Tailwind classes follow the theme through CSS variables (src/index.css, tailwind.config.js).
    Colours set in code (charts, rings, status colours) go through `tone()`, which swaps the original
    dark palette for the active theme's; the dashboard re-renders on every theme change. */

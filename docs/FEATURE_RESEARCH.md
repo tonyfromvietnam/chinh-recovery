@@ -1,6 +1,6 @@
-# CHINH feature research: from data to daily decisions
+# Nhịp feature research: from data to daily decisions
 
-Research basis for the next CHINH features. Every rule names its evidence. Where the evidence is weak, the rule says so and stays conservative.
+Research basis for the next Nhịp features. Every rule names its evidence. Where the evidence is weak, the rule says so and stays conservative.
 
 The app answers eight daily questions:
 
@@ -14,19 +14,19 @@ The app answers eight daily questions:
 8. Something interesting about my body today.
 
 
-> **Scope note, 19 Oct 2026:** CHINH now uses only Helio Strap data plus quick check-in ratings. Sections 3 (water) and 4 (food) and the evening-tag ideas are kept as research only; they're no longer in the app. Bedtime, cut-offs, the training decision, focus and facts remain.
+> **Scope note, 19 Oct 2026:** Nhịp now uses only Helio Strap data plus quick check-in ratings. Sections 3 (water) and 4 (food) and the evening-tag ideas are kept as research only; they're no longer in the app. Bedtime, cut-offs, the training decision, focus and facts remain.
 ---
 
 ## 0. What the data can and can't tell us
 
-Helio Strap → Zepp → Apple Health → CHINH.
+Helio Strap → Zepp → Apple Health → Nhịp.
 
 | Signal | Available? | Notes |
 |---|---|---|
 | HRV | Yes, sparse | Helio firmware 3.3.10.3+ writes about 3–4 readings a day. Use **overnight readings only** (00:00–07:00) so every day is measured the same way. |
 | Resting heart rate | Yes | Daily value. |
 | Sleep start, end, duration | Yes | From Sleep Analysis samples. This gives **bedtime, wake time and regularity**, the most useful sleep signals. |
-| Sleep stages | Uncertain | Only if Zepp writes stages. Consumer staging is unreliable, so CHINH should never prescribe off deep or REM %. |
+| Sleep stages | Uncertain | Only if Zepp writes stages. Consumer staging is unreliable, so Nhịp should never prescribe off deep or REM %. |
 | Steps, active energy, workouts | Yes | For load and hydration. |
 | Skin temperature, respiratory rate | **No** | The strap tracks respiration in Zepp, but Zepp doesn't write it to Apple Health and skin temperature isn't reported. The illness flag has to use RHR + HRV instead. |
 | Nutrient status, hydration | **No** | No wearable measures these. Estimate from inputs; deficiencies need a blood test. |
@@ -40,7 +40,7 @@ Helio Strap → Zepp → Apple Health → CHINH.
 
 ---
 
-## 1. "How am I today?" — readiness
+## 1. "How am I today?" - readiness
 
 **Change from V1.1: decide on the 7-day trend, not a single morning.**
 
@@ -50,9 +50,9 @@ Helio Strap → Zepp → Apple Health → CHINH.
 - **Instability flag:** a rising coefficient of variation of 7-day ln(HRV) has preceded non-functional overreaching in athletes (Plews et al.).
 - **Illness/strain flag:** RHR ≥ 5 bpm above baseline on 2+ consecutive mornings, especially with HRV falling. This replaces the temperature and respiratory-rate flags the strap can't provide.
 
-Honest note: HRV-guided training clearly helps endurance athletes avoid poor adaptation. A 2021 meta-analysis found it **reduced the number of negative responders** rather than raising average gains. Evidence for strength training is thinner, so CHINH should use HRV to pick intensity, not to cancel plans casually.
+Honest note: HRV-guided training clearly helps endurance athletes avoid poor adaptation. A 2021 meta-analysis found it **reduced the number of negative responders** rather than raising average gains. Evidence for strength training is thinner, so Nhịp should use HRV to pick intensity, not to cancel plans casually.
 
-## 2. "Heavy or light today?" — training decision matrix
+## 2. "Heavy or light today?" - training decision matrix
 
 Inputs: the readiness band, **today's planned session** (from the template), recent load and ankle status.
 
@@ -69,7 +69,7 @@ Overrides:
 - **Spacing:** avoid heavy lower-body work within ~48 h before football (fatigue raises injury risk). The app should flag template conflicts.
 
 **Load tracking (session-RPE, Foster 2001):** load = RPE × minutes, for lifting and football alike. This takes 5 seconds after each session.
-- **Weekly spike:** this week > 1.5× the 4-week average is shown as an *advisory*. The acute:chronic workload ratio's injury "sweet spot" has been heavily criticised, partly because of mathematical coupling (Impellizzeri et al. 2020; Lolli et al. 2019). CHINH uses it to start a conversation, never to block training on its own.
+- **Weekly spike:** this week > 1.5× the 4-week average is shown as an *advisory*. The acute:chronic workload ratio's injury "sweet spot" has been heavily criticised, partly because of mathematical coupling (Impellizzeri et al. 2020; Lolli et al. 2019). Nhịp uses it to start a conversation, never to block training on its own.
 - **Monotony** (weekly mean ÷ SD of daily load) > 2 → "vary your week": too many similar days in a row (Foster 1998).
 
 ## 3. "How much water today?"
@@ -143,12 +143,12 @@ The *idea* behind it is still right, though: trust the **7-day average of body w
 | **Lights dim / screens down** | Bedtime − 60 min |
 | **Naps** | ≤ 20 min, before 15:00 |
 
-**Sleep quality metrics CHINH shows**
+**Sleep quality metrics Nhịp shows**
 - **Efficiency:** time asleep ÷ time in bed, where in-bed time is available. Aim **≥ 85 %**; the blueprint's 90 % is aspirational, not the clinical cut-off.
 - **Regularity:** SD of your sleep midpoint over 7 nights. Aim < 30 min.
 - **Not shown:** deep/REM targets (consumer staging isn't accurate enough to act on) and sleep latency (the strap can't tell lying down from falling asleep).
 
-## 6. "What should I care about today?" — one focus
+## 6. "What should I care about today?" - one focus
 
 Pick the **single weakest pillar against your own baseline** and make it the day's headline:
 - sleep debt
@@ -162,18 +162,18 @@ One focus beats ten flags. For example:
 
 > **Today's focus: regularity.** Your bedtime has drifted 52 min later over 5 nights. Lights out 22:45 tonight.
 
-## 7. "What am I lacking?" — honest tiers
+## 7. "What am I lacking?" - honest tiers
 
 1. **Measurable from your data:** sleep debt, regularity, hydration estimate, protein (if logged), steps, Zone 2 minutes, mobility streak.
 2. **Seasonal and well-established:** the **NHS advises 10 µg vitamin D daily from October to March** for everyone in the UK, because winter sunlight is too weak. That applies to you right now in London.
    - **Creatine monohydrate 3–5 g/day** is among the best-supported supplements for strength (ISSN position stand). It's optional.
-3. **Needs a blood test:** ferritin/iron, vitamin D level, B12 and lipids can't be read from a wearable. That's outside CHINH's scope (strap data only); ask your GP if you want them checked.
+3. **Needs a blood test:** ferritin/iron, vitamin D level, B12 and lipids can't be read from a wearable. That's outside Nhịp's scope (strap data only); ask your GP if you want them checked.
 
 ## 8. Ankle–hip rehab, made trackable
 
 - **Proprioceptive training works.** An 8-week unsupervised home balance programme cut **recurrent ankle sprains by 35 %** (Hupperets et al. 2009, BMJ). A previous sprain is the biggest risk factor for the next one.
-  - CHINH adds a progression tracker: single-leg balance, eyes open → eyes closed → unstable surface → hop and stick, 3×/week, 8 weeks.
-- **FIFA 11+ warm-up before football** reduced injuries in footballers by roughly a third (Soligard et al. 2008, BMJ). CHINH puts it on the schedule before every football block.
+  - Nhịp adds a progression tracker: single-leg balance, eyes open → eyes closed → unstable surface → hop and stick, 3×/week, 8 weeks.
+- **FIFA 11+ warm-up before football** reduced injuries in footballers by roughly a third (Soligard et al. 2008, BMJ). Nhịp puts it on the schedule before every football block.
 - **Not a diagnosis tool:** if ankle pain is 4+/5 for more than a week, or swelling returns, the app says to see a physio.
 
 ## 9. Interesting fact of the day
@@ -221,7 +221,7 @@ Pick a fact **tied to today's data**, with its source. Examples:
 
 **Reviews:** overnight HRV close to Whoop/Oura; HR zones use a fixed formula; auto workout detection invents sessions; REM unreliable, time awake often zero; sleep score generous. Zepp Coach models load with TRIMP, 42-day CTL and 7-day ATL.
 
-**What CHINH does with it:** TECH_SPEC M7 and the M7 follow-ups.
+**What Nhịp does with it:** TECH_SPEC M7 and the M7 follow-ups.
 
 Sources: [Zepp privacy support](https://www.zepp.com/privacy-support) · [zepp-bridge](https://github.com/kikienrico/zepp-bridge) · [ZeppBridge](https://github.com/lingcang728/ZeppBridge) · [Deprecated Zepp platform](https://github.com/zepp-health/rest-api/issues/26) · [Strava getting started](https://developers.strava.com/docs/getting-started/) · [Strava streams](https://strava.github.io/api/v3/streams/)
 
@@ -243,7 +243,7 @@ Sources: [Zepp privacy support](https://www.zepp.com/privacy-support) · [zepp-b
 | What drives punch force | Lower-body maximal and explosive strength separate hard and soft punchers; upper-body maximal strength doesn't. Leg and trunk fatigue cuts force most in crosses and hooks. | Beattie 2022; Dunn 2021; Pádecký 2021 |
 | AI-written plans | Coaching experts rate LLM plans moderate; quality rises with more input; safety gaps show up with health conditions; GPT-4 was close to coaches on personalisation but can't correct form. | Düking 2024; Havers 2025; Akrimi 2025; Li 2025 |
 
-**What CHINH does with it:** TECH_SPEC M8 and `docs/knowledge/calisthenics-and-bands.md`.
+**What Nhịp does with it:** TECH_SPEC M8 and `docs/knowledge/calisthenics-and-bands.md`.
 
 Sources: [Iversen 2021](https://link.springer.com/article/10.1007/s40279-021-01490-1) · [Androulakis-Korakakis 2020](https://pubmed.ncbi.nlm.nih.gov/31797219/) · [Supersets meta-analysis 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12011898/) · [BJSM 2023 prescription NMA](https://bjsm.bmj.com/content/57/18/1211) · [Kikuchi 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5812864/) · [Kotarsky 2018](https://journals.lww.com/nsca-jscr/fulltext/2018/03000/effect_of_progressive_calisthenic_push_up_training.9.aspx) · [Lopes 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6383082/) · [van Dyk 2019](https://bjsm.bmj.com/content/53/21/1362) · [Hamstring prevention adherence 2025](https://pubmed.ncbi.nlm.nih.gov/41945463/) · [Copenhagen meta-analysis 2025](https://digibuo.uniovi.es/dspace/bitstream/handle/10651/82884/Scandinavian%20Med%20Sci%20Sports%20-%202025%20-%20Quintana%e2%80%90Cepedal%20-%20The%20Copenhagen%20Adduction%20Exercise%20Effect%20on%20Sport%20Performance%20and.pdf?isAllowed=y&sequence=1) · [Vriend 2016](https://doi.org/10.1136/jisakos-2016-000062) · [Schiftan 2015](https://www.jsams.org/article/S1440-2440(14)00074-7/fulltext) · [McKeon 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2386424/) · [Remmert 2023 RIR](https://journals.sagepub.com/doi/10.1177/00315125231169868) · [Helms 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4961270/) · [Düking 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC10915606/) · [Havers 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12492345/) · [Akrimi 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12031090/) · [Li 2025](https://link.springer.com/article/10.1186/s12889-025-22739-8) · [Plyometrics and tendons 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8938535/) · [Fascia consensus 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6241620/) · [Afonso 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8067745/) · [Alizadeh 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC9935664/) · [Beattie 2022](https://pubmed.ncbi.nlm.nih.gov/35836314/) · [Dunn 2021](https://www.tandfonline.com/doi/full/10.1080/17461391.2021.1916085)
 

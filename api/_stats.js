@@ -1,5 +1,5 @@
 /* =========================================================================
-   GET /api/stats — the public summary for www.duychinhdinh.com.
+   GET /api/stats - the public summary for www.duychinhdinh.com.
    Only the recovery score, the day type and the 30-day pattern, plus HRV, resting HR and sleep as
    7-day rolling averages: never a single day's reading, ratings, directions, notes or why a day was off.
    Off unless PUBLIC_STATS=on is set in Vercel. Storage is passed in, so this is tested with no network.

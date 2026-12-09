@@ -1,4 +1,4 @@
-/* Tests for M8.1 — exercise library and rule-based sessions (docs/TECH_SPEC.md). Invented data only. */
+/* Tests for M8.1 - exercise library and rule-based sessions (docs/TECH_SPEC.md). Invented data only. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {

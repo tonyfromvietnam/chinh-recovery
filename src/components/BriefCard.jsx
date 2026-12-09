@@ -1,4 +1,4 @@
-/* M2 — Morning brief: training call, bedtime and cut-offs, focus and a fact. Strap data + quick ratings only. */
+/* M2 - Morning brief: training call, bedtime and cut-offs, focus and a fact. Strap data + quick ratings only. */
 import React from "react";
 import { Dumbbell, Moon, Target, Lightbulb, Settings } from "lucide-react";
 import { Card, Eyebrow, GhostButton } from "./ui.jsx";
@@ -25,7 +25,7 @@ export function BriefSetupCard({ onOpenSettings }) {
       <Eyebrow>Morning brief</Eyebrow>
       <h2 className="mt-1 font-display text-2xl font-semibold text-slate-100">Set up your brief</h2>
       <p className="mt-2 max-w-2xl text-sm text-slate-300">
-        Add your wake time and weekly training plan. CHINH then answers each morning: what to train,
+        Add your wake time and weekly training plan. Nhịp then answers each morning: what to train,
         when to go to bed (with coffee, dinner and screens-off times), and the one thing to focus on.
       </p>
       <GhostButton onClick={onOpenSettings} className="mt-4 w-fit"><Settings size={15} /> Open settings</GhostButton>

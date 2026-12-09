@@ -1,13 +1,13 @@
-# Apple Health → CHINH: the morning Shortcut
+# Apple Health → Nhịp: the morning Shortcut
 
-How last night's data gets from your Helio Strap into CHINH with one tap, or none.
+How last night's data gets from your Helio Strap into Nhịp with one tap, or none.
 
 ```
-Helio Strap ──Bluetooth──▶ Zepp app ──▶ Apple Health ──Shortcut──▶ CHINH
+Helio Strap ──Bluetooth──▶ Zepp app ──▶ Apple Health ──Shortcut──▶ Nhịp
                                                          #hrv=58&rhr=54&sleep=26640
 ```
 
-The numbers travel after the `#` in the link. Browsers never send that part to a server, so your data goes from the Health app to the CHINH page on your phone and nowhere else.
+The numbers travel after the `#` in the link. Browsers never send that part to a server, so your data goes from the Health app to the Nhịp page on your phone and nowhere else.
 
 A web page can't read Apple Health or the strap by itself (iOS doesn't allow it), so the Shortcut is the bridge.
 
@@ -19,7 +19,7 @@ Written against iOS 18/26 Shortcuts. Older versions name a few things differentl
 
 1. **Health → Sharing → Apps → Zepp:** turn on **Heart Rate Variability**, **Resting Heart Rate** and **Sleep**.
 2. **Health → Browse → Heart → Heart Rate Variability → Show All Data:** confirm there are entries from **Zepp** for last night. If there are none, open Zepp so it syncs with the strap. If there are still none, update the strap in Zepp (HRV sharing needs Helio Strap firmware 3.3.10.3 or later).
-3. Open **https://www.duychinhdinh.com/chinh-recovery** once in Safari (your website; the app also answers at chinh-recovery.vercel.app, but use one address so your data stays in one place). Use Safari for CHINH, not a home-screen icon: iOS keeps separate storage for each, and the Shortcut opens Safari.
+3. Open **https://www.duychinhdinh.com/nhip** once in Safari (your website; the app also answers at chinh-recovery.vercel.app, but use one address so your data stays in one place). The old /chinh-recovery address redirects to /nhip, so old links still work, but point your Shortcuts at /nhip. Use Safari for Nhịp, not a home-screen icon: iOS keeps separate storage for each, and the Shortcut opens Safari.
 
 ## 2. Build the Shortcut (5 min)
 
@@ -66,11 +66,11 @@ Shortcuts → **+** → name it **Health Sync**.
 11. **Calculate Statistics** → **Sum**. It may read *Calculate the Sum of Duration*; that's correct.
 12. **Set Variable** → `Sleep`
 
-### Send it to CHINH
+### Send it to Nhịp
 
 13. **Text**: type the link and insert the variables where shown (tap **Select Variable** above the keyboard, then tap the matching **Set Variable** action). No spaces or line breaks:
     ```
-    https://www.duychinhdinh.com/chinh-recovery#hrv=[HRV]&rhr=[RHR]&sleep=[Sleep]
+    https://www.duychinhdinh.com/nhip#hrv=[HRV]&rhr=[RHR]&sleep=[Sleep]
     ```
 14. **Open URLs**
 
@@ -82,7 +82,7 @@ Tap ▶︎ once. iOS asks for Health permission: allow all three types.
 
 v2 makes the numbers more trustworthy: overnight-only HRV, and bed and wake times for your body clock and sleep need. Every part is optional, and old links keep working.
 
-**HRV: overnight only, with a reading count.** CHINH marks a day "high confidence" only when HRV is overnight with 2+ readings.
+**HRV: overnight only, with a reading count.** Nhịp marks a day "high confidence" only when HRV is overnight with 2+ readings.
 1. In the HRV **Find Health Samples** (step 1), change the date filter to **Start Date is after** → *Start of Today*. Add **Date** → Current Date → **Adjust Date** → *Get Start of Day*, then press-and-hold the filter date → Select Variable.
 2. Under the HRV **Get Details** (step 2), add **Count** → *Items*, then **Set Variable** `HRVn`.
 
@@ -93,15 +93,15 @@ v2 makes the numbers more trustworthy: overnight-only HRV, and bed and wake time
 
 **New link** (step 13):
 ```
-https://www.duychinhdinh.com/chinh-recovery#hrv=[HRV]&hrvn=[HRVn]&hw=o&rhr=[RHR]&sleep=[Sleep]&bed=[Bed]&wake=[Wake]
+https://www.duychinhdinh.com/nhip#hrv=[HRV]&hrvn=[HRVn]&hw=o&rhr=[RHR]&sleep=[Sleep]&bed=[Bed]&wake=[Wake]
 ```
 
 Test it without the Shortcut:
-`https://www.duychinhdinh.com/chinh-recovery#hrv=58&hrvn=3&hw=o&rhr=54&sleep=7.4&bed=23:05&wake=07:01`
+`https://www.duychinhdinh.com/nhip#hrv=58&hrvn=3&hw=o&rhr=54&sleep=7.4&bed=23:05&wake=07:01`
 
 ## 2c. More from your strap (M7, optional, 15 min)
 
-These add training load from your heart rate, steps and active energy, overnight blood oxygen, and sleep stages. Every part is optional: add only the lines you want, and CHINH ignores anything missing.
+These add training load from your heart rate, steps and active energy, overnight blood oxygen, and sleep stages. Every part is optional: add only the lines you want, and Nhịp ignores anything missing.
 
 **One-time check first: how often the strap records heart rate during exercise.**
 1. After a workout with the strap on, open **Health → Browse → Heart → Heart Rate → Show All Data**.
@@ -113,7 +113,7 @@ These add training load from your heart rate, steps and active energy, overnight
 **Date** → Current Date → **Adjust Date** *Get Start of Day* → **Set Variable** `Today0`. Then **Adjust Date** `Today0` *Subtract 1 day* → **Set Variable** `Yday0`.
 Each "yesterday" Find uses **Start Date is after** `Yday0` **and Start Date is before** `Today0`.
 
-**Heart-rate zones (training load).** CHINH shows your five zone limits in bpm on its **Training load** card. Until it has learned your max heart rate (10 days of `hrmax`), use 220 − your age as the max: zone 1 is 50–60 % of it, zone 2 60–70 %, zone 3 70–80 %, zone 4 80–90 %, zone 5 90–100 %.
+**Heart-rate zones (training load).** Nhịp shows your five zone limits in bpm on its **Training load** card. Until it has learned your max heart rate (10 days of `hrmax`), use 220 − your age as the max: zone 1 is 50–60 % of it, zone 2 60–70 %, zone 3 70–80 %, zone 4 80–90 %, zone 5 90–100 %.
 1. **Find Health Samples** → Type **Heart Rate**, yesterday filter, **Source is Zepp**, and **Value is between** zone 1's limits (for example 92 and 110).
 2. **Count** → *Items* → **Set Variable** `Z1`.
 3. Duplicate the pair four times for `Z2` … `Z5`, changing only the Value limits.
@@ -125,7 +125,7 @@ Each "yesterday" Find uses **Start Date is after** `Yday0` **and Start Date is b
 
 **Overnight blood oxygen.**
 7. **Find Health Samples** → **Blood Oxygen Saturation**, **Start Date is after** *yesterday 18:00* (as for sleep in 2b), Source is Zepp → **Calculate Statistics** *Average* → **Set Variable** `SpO2`.
-8. The same Find → **Calculate Statistics** *Minimum* → `SpO2min`. Health may give `0.96` instead of `96`; CHINH reads both.
+8. The same Find → **Calculate Statistics** *Minimum* → `SpO2min`. Health may give `0.96` instead of `96`; Nhịp reads both.
 
 **Sleep stages (only if Zepp writes them).** Check **Health → Sleep → Show All Data** for Core, Deep and REM entries from Zepp. If there are none, skip this.
 9. Duplicate the sleep Find from 2b and add **Value is Deep** → **Calculate Statistics** *Sum* of durations → **Set Variable** `Deep`. Repeat with **REM** and **Core**. Minutes or seconds both work.
@@ -141,9 +141,9 @@ Each "yesterday" Find uses **Start Date is after** `Yday0` **and Start Date is b
 - **Today's record:** oxygen and sleep stages are about last night, so they're saved on today.
 
 **Test it without the Shortcut:**
-`https://www.duychinhdinh.com/chinh-recovery#hrv=58&hrvn=3&hw=o&rhr=54&sleep=7.4&z=12,30,25,10,2&hrmax=181&st=9450&ae=640&spo2=96&spo2min=92&deep=62&rem=95&core=240`
+`https://www.duychinhdinh.com/nhip#hrv=58&hrvn=3&hw=o&rhr=54&sleep=7.4&z=12,30,25,10,2&hrmax=181&st=9450&ae=640&spo2=96&spo2min=92&deep=62&rem=95&core=240`
 
-**What CHINH does with it:**
+**What Nhịp does with it:**
 
 | Signal | Used for | Never used for |
 |---|---|---|
@@ -155,7 +155,7 @@ Each "yesterday" Find uses **Start Date is after** `Yday0` **and Start Date is b
 
 ## 2d. Sync in the background, no Safari (server, optional)
 
-Once server sync is set up (`docs/SUPABASE_SETUP.md`, section 7), Health Sync can send the link to CHINH's server instead of opening Safari. The server scores the day with the same engine, saves it, keeps a decision record, and answers with one line for a notification. Open CHINH whenever you like: it already has today.
+Once server sync is set up (`docs/SUPABASE_SETUP.md`, section 7), Health Sync can send the link to Nhịp's server instead of opening Safari. The server scores the day with the same engine, saves it, keeps a decision record, and answers with one line for a notification. Open Nhịp whenever you like: it already has today.
 
 In **Health Sync**, keep everything up to the **Text** action that builds the link, then replace **Open URLs** with:
 
@@ -167,18 +167,18 @@ In **Health Sync**, keep everything up to the **Text** action that builds the li
 2. **Get Dictionary Value** → **Value** for key `summary` in **Contents of URL**
 3. **Show Notification** → **Dictionary Value**
 
-Run it once. You should get a notification like *"78% · Balanced flow day · Cap intensity at RPE 7"*. CHINH, if it's open on any device, updates within a second.
+Run it once. You should get a notification like *"78% · Balanced flow day · Cap intensity at RPE 7"*. Nhịp, if it's open on any device, updates within a second.
 
 If something's wrong, the notification shows the reason instead, e.g. *"Wrong or missing token."* Your token is a password: keep it only in this Shortcut, and don't share the Shortcut with it inside.
 
 ## 2e. Your calendar and football (M9, optional, 10 min)
 
-CHINH can fit the plan around your real day. The Shortcut sends **busy times only**: start and end of each event, never titles. A football event (title contains your keyword, for example "football") is sent as its kick-off time instead, so CHINH can add the pre-match meal, the FIFA 11+ warm-up and the recovery dinner. Tomorrow's busy times come too, ready for tomorrow's wake-time guidance.
+Nhịp can fit the plan around your real day. The Shortcut sends **busy times only**: start and end of each event, never titles. A football event (title contains your keyword, for example "football") is sent as its kick-off time instead, so Nhịp can add the pre-match meal, the FIFA 11+ warm-up and the recovery dinner. Tomorrow's busy times come too, ready for tomorrow's wake-time guidance.
 
 Add these actions to **Health Sync** before the **Text** action that builds the link:
 
 1. **Date** → Current Date → **Adjust Date** *Get Start of Day* → **Set Variable** `Today0`. **Adjust Date** `Today0` *Add 1 day* → `Tomorrow0`. **Adjust Date** `Tomorrow0` *Add 1 day* → `DayAfter0`.
-2. **Find Calendar Events** where **Start Date is between** `Today0` and `Tomorrow0`. Pick the calendars you want CHINH to plan around.
+2. **Find Calendar Events** where **Start Date is between** `Today0` and `Tomorrow0`. Pick the calendars you want Nhịp to plan around.
 3. **Repeat with Each** event:
    - **If** *Title* **contains** `football`: **Get Details of Calendar Events** → *Start Date* → **Format Date** (Custom `HHmm`) → **Set Variable** `FB`.
    - **Otherwise**: **Format Date** *Start Date* (`HHmm`) → `EvStart`; **Format Date** *End Date* (`HHmm`) → `EvEnd`; **Text** `[EvStart]-[EvEnd]` → **Add to Variable** `BusyList`.
@@ -191,17 +191,17 @@ Add these actions to **Health Sync** before the **Text** action that builds the 
 ```
 
 Notes:
-- An empty `Busy` (a clear day) is fine: CHINH reads it as no busy blocks.
+- An empty `Busy` (a clear day) is fine: Nhịp reads it as no busy blocks.
 - All-day events come through as 00:00–23:59. If that would block the whole day, exclude the calendar that holds them, or filter them out with **Is All Day is false** if your iOS offers it.
 - Busy times and kick-offs are stored on the day and are **never shown on the public dashboard**: the server strips them, like bed and wake times.
 - London weather needs no Shortcut work: the page fetches it from Open-Meteo itself.
 
 **Test it without the Shortcut:**
-`https://www.duychinhdinh.com/chinh-recovery#hrv=58&rhr=54&sleep=7.4&busy=0930-1030,1400-1500&fb=1900`
+`https://www.duychinhdinh.com/nhip#hrv=58&rhr=54&sleep=7.4&busy=0930-1030,1400-1500&fb=1900`
 
 ## 3. What happens when it runs
 
-CHINH opens, saves today's check-in and shows the plan. **There is no form to fill in.** Soreness, ankle/hip stiffness and mental energy carry over from the last time you rated them, and a banner says which day they're from.
+Nhịp opens, saves today's check-in and shows the plan. **There is no form to fill in.** Soreness, ankle/hip stiffness and mental energy carry over from the last time you rated them, and a banner says which day they're from.
 
 The banner also asks **"How rested do you feel?"** (Poor / OK / Great). Until you tap one, sleep is scored on duration only, so an old quality rating can't skew today's score.
 
@@ -215,7 +215,7 @@ Zepp only writes to Health after it syncs with the strap, so open Zepp for about
 
 ## 5. Backfill your last 30 days (run once)
 
-Without history, CHINH needs 5 check-ins before it can compare you with yourself. This second Shortcut sends the last 30 days from Apple Health in one go, so your baselines are personal from day one. It only fills gaps and never overwrites a real check-in, so it's safe to run again. If you're signed in to sync, the 30 days also upload to your database.
+Without history, Nhịp needs 5 check-ins before it can compare you with yourself. This second Shortcut sends the last 30 days from Apple Health in one go, so your baselines are personal from day one. It only fills gaps and never overwrites a real check-in, so it's safe to run again. If you're signed in to sync, the 30 days also upload to your database.
 
 **First, one setting:** 30 days is about 800 Health items, more than Shortcuts shares by default. Turn on **Settings → Apps → Shortcuts → Advanced → Allow Sharing Large Amounts of Data**. Without it the run stops with *"This action is trying to share 803 Health items, which is not allowed"*.
 
@@ -251,26 +251,26 @@ New Shortcut → name it **BackFill**:
    - Get `Bed` (earliest sleep Start Date) and `Wake` (latest End Date) as `HH:mm`, as in section 2b.
 
 10. **Text**: `[WindowEnd],[HRV],[RHR],[Sleep]`. Insert all four as variables, commas between, no spaces.
-    v2 rows add three more columns: `[WindowEnd],[HRV],[RHR],[Sleep],[HRVn],[Bed],[Wake]`. CHINH reads 4-, 5- and 7-column rows.
-    The date can come out as `2026-10-16` or `16 Oct 2026 at 12:00`; CHINH reads both. If you'd like the short form, tap the WindowEnd chip → **Date** → **Custom** → `yyyy-MM-dd`.
+    v2 rows add three more columns: `[WindowEnd],[HRV],[RHR],[Sleep],[HRVn],[Bed],[Wake]`. Nhịp reads 4-, 5- and 7-column rows.
+    The date can come out as `2026-10-16` or `16 Oct 2026 at 12:00`; Nhịp reads both. If you'd like the short form, tap the WindowEnd chip → **Date** → **Custom** → `yyyy-MM-dd`.
 11. **Add to Variable** → `Rows`
 12. **End Repeat**
 
-    **Send everything to CHINH**
+    **Send everything to Nhịp**
 
 13. **Combine Text** → `Rows`, separator **Custom** `;`
 14. **URL Encode** → Combined Text. **Don't skip this:** dates with spaces make an invalid link, and Open URLs then fails silently.
-15. **Text** → `https://www.duychinhdinh.com/chinh-recovery#history=[URL Encoded Text]`
+15. **Text** → `https://www.duychinhdinh.com/nhip#history=[URL Encoded Text]`
 16. **Open URLs**
 
-It takes 10–30 seconds. CHINH shows **"Imported 30 days from Apple Health (N with HRV)"**, and the bottom of the recovery card switches to **"Baseline: your last 30 days"**. Days with no data are left empty, so a few gaps are fine.
+It takes 10–30 seconds. Nhịp shows **"Imported 30 days from Apple Health (N with HRV)"**, and the bottom of the recovery card switches to **"Baseline: your last 30 days"**. Days with no data are left empty, so a few gaps are fine.
 
 **Check it before importing:** temporarily swap **Open URLs** for **Quick Look** and set Repeat to **2**. Each row should look like `16 Oct 2026 at 12:00,77,48,24039` (date, HRV, resting HR, sleep seconds).
 
 **Test the import without the Shortcut:**
-`https://www.duychinhdinh.com/chinh-recovery#history=2026-10-13,58,54,7.4;2026-10-14,61,53,7.1`
+`https://www.duychinhdinh.com/nhip#history=2026-10-13,58,54,7.4;2026-10-14,61,53,7.1`
 
-## What CHINH does with it
+## What Nhịp does with it
 
 | Step | What happens |
 |---|---|
@@ -286,7 +286,7 @@ It takes 10–30 seconds. CHINH shows **"Imported 30 days from Apple Health (N w
 | You see | Fix |
 |---|---|
 | *"Couldn't convert from Text to Health sample"* | A **Get Details** action is reading the wrong input. Delete it, tap the **Find** action above, and add Get Details again so it lands directly underneath. It should read *Get Value (or Duration) from Health Samples*. |
-| Sleep about 14 h (around 50 000 s) | Two apps are writing sleep. Add **Source is Zepp** to the sleep Find. CHINH ignores anything over 14 h, so the day gets no sleep value until this is fixed. |
+| Sleep about 14 h (around 50 000 s) | Two apps are writing sleep. Add **Source is Zepp** to the sleep Find. Nhịp ignores anything over 14 h, so the day gets no sleep value until this is fixed. |
 | Shortcut fails with no samples | Zepp hasn't synced. Open Zepp, wait for it to finish, run again. |
 | Safari opens but nothing is filled in | Check the Text action: no spaces, and the HRV/RHR/Sleep chips were inserted as variables rather than typed. |
 | **Open App** doesn't list Zepp | Skip it. Open Zepp yourself before running the Shortcut. |
@@ -296,6 +296,6 @@ It takes 10–30 seconds. CHINH shows **"Imported 30 days from Apple Health (N w
 | Notification says "Wrong or missing token" | The header must read `Bearer <token>`: the word Bearer, one space, then exactly the `INGEST_TOKEN` set in Vercel. |
 | Notification says "Server sync isn't set up yet" | Vercel is missing one of the four environment variables, or the project hasn't been redeployed since you added them (section 7 of `SUPABASE_SETUP.md`). |
 | BackFill runs but nothing imports | Missing **URL Encode** (step 14), or the large-data setting is off. |
-| Test without the Shortcut | Open `https://www.duychinhdinh.com/chinh-recovery#hrv=58&rhr=54&sleep=7.4`. |
+| Test without the Shortcut | Open `https://www.duychinhdinh.com/nhip#hrv=58&rhr=54&sleep=7.4`. |
 
 **Keep HRV from one source.** Baselines only make sense if every day's HRV comes from the same place, so keep **Source is Zepp** on and don't mix in values typed from another app.

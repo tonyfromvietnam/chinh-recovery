@@ -1,5 +1,5 @@
 /* Palette picker, the same as the homepage's: the chosen theme spreads out from the tapped swatch
-   (View Transitions API) and is remembered, so CHINH and www.duychinhdinh.com stay on the same theme. */
+   (View Transitions API) and is remembered, so Nhịp and www.duychinhdinh.com stay on the same theme. */
 import React, { useEffect, useRef, useState } from "react";
 import { THEMES, currentTheme, applyTheme } from "../theme.js";
 
@@ -49,7 +49,7 @@ export default function ThemeSwitch() {
         <Swatch t={current} />
       </button>
       {open && (
-        <div role="radiogroup" aria-label="Colour theme" className="chinh-tile absolute right-0 top-[calc(100%+8px)] z-40 w-48 p-1.5 shadow-xl">
+        <div role="radiogroup" aria-label="Colour theme" className="nhip-tile absolute right-0 top-[calc(100%+8px)] z-40 w-48 p-1.5 shadow-xl">
           {THEMES.map((t) => (
             <button key={t.id} type="button" role="radio" aria-checked={t.id === theme} onClick={(e) => pick(t.id, e)}
               className={`flex min-h-11 w-full items-center gap-3 rounded-md px-2.5 text-left text-sm font-medium transition hover:bg-white/[0.06] ${t.id === theme ? "text-slate-100" : "text-slate-300"}`}>

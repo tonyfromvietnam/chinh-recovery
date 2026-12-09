@@ -1,4 +1,4 @@
-/* M5 — Learning about you. Each function returns a value only once its confidence rule is met;
+/* M5 - Learning about you. Each function returns a value only once its confidence rule is met;
    until then it reports progress ("5/8 days"). Nothing here changes the score weights. */
 import { isNum, mean, stdev, median, round1, shiftKey, isWeekend, toMin, fromMin, eveningMin, isHHMM, welch, clamp } from "./util.js";
 import { usableForLearning } from "./confidence.js";

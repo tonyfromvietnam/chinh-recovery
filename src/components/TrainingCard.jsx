@@ -1,4 +1,4 @@
-/* M8.1 + M8.2 — Today's strength session (power primer, supersets with a loaded stretch in each rest, why)
+/* M8.1 + M8.2 - Today's strength session (power primer, supersets with a loaded stretch in each rest, why)
    and the 30-second log: each exercise pre-filled with its target, tick it, change a number if it differs,
    and say how the last set felt. */
 import React, { useState } from "react";
@@ -84,7 +84,7 @@ function LogForm({ session, logged, onSave, onCancel }) {
   );
 }
 
-/* M8.4 — the AI trainer's button and status. Only shown when signed in (the server checks it's the owner). */
+/* M8.4 - the AI trainer's button and status. Only shown when signed in (the server checks it's the owner). */
 function CoachBar({ coach, aiSession }) {
   if (!coach?.available) return null;
   return (

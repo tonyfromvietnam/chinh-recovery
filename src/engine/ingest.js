@@ -7,7 +7,7 @@ import { shiftKey } from "./util.js";
 import { planDay, upsertDay, applyYesterday, learnProfile } from "../engine.js";
 
 /* Bump when scoring, directions or the plan change, so every stored decision says which rules made it */
-export const ENGINE_VERSION = "2026-12-09-m10";
+export const ENGINE_VERSION = "2026-12-09-nhip";
 
 /* Example values used until the first real check-in */
 export const DEFAULT_CHECKIN = {
@@ -28,13 +28,14 @@ export const calendarOf = (day) => Object.fromEntries(CALENDAR_KEYS.filter((k) =
 const CARRY_KEYS = ["hrv", "rhr", "sleepHours", "hrvCount", "hrvWindow", "bedTime", "wakeTime",
   "sleepQuality", "upper", "lower", "ankleHip", "energy", "ratedOn", "sleepQualityRatedOn"];
 export function carryOverCheckin(history, stored = {}) {
-  const last = [...history].reverse().find((d) => Number.isFinite(d.score));
+  // Estimated backfill scores carry no ratings, so the carry-over source must be a real check-in day
+  const last = [...history].reverse().find((d) => Number.isFinite(d.score) && !d.scoreEstimated);
   const fromDay = last ? Object.fromEntries(CARRY_KEYS.filter((k) => last[k] != null).map((k) => [k, last[k]])) : {};
   const { busy, fixtures, footballAt, busyTomorrow, override, ...rest } = { ...DEFAULT_CHECKIN, ...stored, ...fromDay };
   return rest;
 }
 
-/* "Today" for CHINH is the owner's calendar day in London, wherever the code runs */
+/* "Today" for Nhịp is the owner's calendar day in London, wherever the code runs */
 export function londonDate(now) {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" })
     .formatToParts(new Date(now));
@@ -53,7 +54,8 @@ export function checkinDay({ next, extra = {}, history, today, profile = null, n
     upper: next.upper, lower: next.lower, ankleHip: next.ankleHip, energy: next.energy, score: plan.result.score,
     hrvCount: next.hrvCount, hrvWindow: next.hrvWindow, bedTime: next.bedTime, wakeTime: next.wakeTime,
     ratedOn: next.ratedOn, sleepQualityRatedOn: next.sleepQualityRatedOn,
-    confidence: plan.confidence.level, directives: plan.directives.map((d) => d.id), updatedAt: now, ...extra,
+    confidence: plan.confidence.level, directives: plan.directives.map((d) => d.id),
+    decision: plan.decision?.decision ?? null, planned: plan.planned ?? null, updatedAt: now, ...extra,
   };
   return { plan, entry: Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) };
 }

@@ -1,4 +1,4 @@
-/* M10 — Daily directives: the five morning answers (train what, last coffee, dinner finished,
+/* M10 - Daily directives: the five morning answers (train what, last coffee, dinner finished,
    bedtime, wake tomorrow), each with the number that triggered it, plus handstand, mobility and
    football progress. Pure functions; tunable numbers live in DAILY (and TARGETS/TRAINING where the
    rule already existed). Missing inputs return an explicit not-enough-data result, never a
@@ -116,7 +116,7 @@ export function dailySessionType({ archetypeId = null, score = null, decision = 
   if (planned === "zone2" || (!z2.full && (soreLegs || fb.within))) {
     const modality = ankleCleared
       ? "Easy run or bike, conversational pace."
-      : "Low ankle impact only (bike or gentle incline walk): the return-to-football criteria are not recorded in CHINH yet.";
+      : "Low ankle impact only (bike or gentle incline walk): the return-to-football criteria are not recorded in Nhịp yet.";
     const why = planned === "zone2"
       ? `Zone 2 is today's planned session. This week: ${z2.sessions} of ${z2.target[0]}–${z2.target[1]} sessions logged.`
       : `Zone 2 target not met (${z2.sessions} of ${z2.target[0]}–${z2.target[1]} sessions this week) and ` +
@@ -218,7 +218,7 @@ export function coffeeCutoff({ bedtime = null, debtH = 0, trend = null } = {}) {
     status: "ready", time: fromMin(eveningMin(bedtime) - Math.round(hours * 60)), extraH,
     reason: `Bedtime ${bedtime} minus ${TARGETS.caffeineCutoffH} h` +
       (extraH ? `, minus a further ${extraH} h because ${reasons.join(" and ")}` : "") +
-      `. Population cut-off, not personalised: CHINH has no caffeine intake data.`,
+      `. Population cut-off, not personalised: Nhịp has no caffeine intake data.`,
   };
 }
 
@@ -318,7 +318,7 @@ export function footballProgress(history = [], today = null, { learned = {} } = 
       ? `Learned post-match recovery: about ${recoveryH} h, from ${n} matches.`
       : `Post-match recovery not learned yet: ${n}/${needed} matches with usable next mornings.`,
     returnCriteria: { status: "not-enough-data",
-      note: "The 5 return-to-football criteria are tracked on your rehab page, not in CHINH yet, so Zone 2 stays low impact until they are recorded here." },
+      note: "The 5 return-to-football criteria are tracked on your rehab page, not in Nhịp yet, so Zone 2 stays low impact until they are recorded here." },
   };
 }
 
