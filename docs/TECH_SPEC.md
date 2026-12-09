@@ -689,6 +689,30 @@ The owner asked CHINH to answer five questions every morning, each with its numb
 
 ---
 
+## M12 - Minimal live dashboard (owner-approved design, 9 Dec 2026)
+
+The dashboard's default surface is now the minimal Whoop/Oura-style design the owner approved from the prototype rounds: big numbers, short Vietnamese labels, almost no paragraphs. Everything that existed before (brief, Today card, recovery, directions, trend, vitals, training, schedule, mobility, HR load, Insights, Analysis, weekly review) stays reachable behind a "Chi tiết" toggle; no functionality is removed. Cards on the new surface use `m12-card` (20 px radius, hairline, soft shadow) over the existing four themes.
+
+**Surface, top to bottom:**
+1. **Live bar** (`LiveBar.jsx`): London with current weather from Open-Meteo (`current=temperature_2m,weather_code`, falling back to the daily fetch the dashboard already makes), the London clock ticking each second with the real date, and the strap sync indicator ("Đồng bộ vòng lúc HH:MM" from today's sync, else "Chưa đồng bộ hôm nay") with a pulsing dot.
+2. **"Bây giờ" strip** (`NowStrip.jsx`, owner + today only): current time window from today's directive times with a live countdown to the next milestone, body battery now, "Còn làm được gì" chips (local state only, nothing stored), and a simulated live heart rate around resting HR, labelled "mô phỏng trực tiếp".
+3. **Action hero** (`ActionHero.jsx`): today's training action from the M10 directives big and clear ("Tập Strength Full A", "+ handstand 8 phút"), the score ring with archetype, one stat line (HRV, resting HR, sleep), four time chips (last coffee with live countdown, dinner done, bedtime, wake tomorrow) tappable done, and a 7-day selector. Past days render from their records; estimated days are labelled "ước tính" and their contributors use the measured parts only.
+4. **Forecast** (`ForecastCard.jsx`, owner only): "Dự đoán sáng mai". A bedtime slider (21:30-00:30) with tomorrow's wake from the directives drives predicted HRV, resting HR and a readiness range with a one-line verdict, plus a 22:30 vs 23:30 comparison.
+5. **Graphs grid** (`GraphsGrid.jsx`): HRV and resting HR 7-day lines, sleep bars against the learned sleep need, score contributors, the 30-day heatmap (real scores incl. estimated, today outlined, estimated dotted), handstand ladder progress, and football return (0/5 until `profile.ankleCleared`, with the rehab-page note).
+6. **Personal touches** (`PersonalBits.jsx`, owner only): a sticky note (Patrick Hand stack, rotated -1.5 deg) with one line generated from today's numbers (ankle first, then legs, shoulders, sleep debt, day tone), streak counters (nights at or over sleep need, sessions this week, handstand sessions), and the "Chinh" signature footer.
+
+**Engine (`src/engine/liveday.js`, pure, clock passed in as London minutes):** `bodyBatteryNow` drains from today's score at wake to 18 at bedtime over a fixed curve (fast morning, post-lunch dip, slow evening; well past bedtime it reports charging). `dayWindow` maps now onto khung cà phê / tập luyện / thư giãn / ngủ from the directive times on a wake-anchored clock, so after-midnight bedtimes work. `nowActions` derives the chips. `liveHr` is resting HR plus a bounded two-wave drift. `streaks` and `stickyNoteLine` feed the personal strip. Tunables in `LIVEDAY`.
+
+**Forecast (`forecastTomorrow` in `analysis.js`):** least-squares lines of HRV and resting HR on sleep hours over the owner's own nights (90-day window, override days excluded; `linregress` in `util.js`). Needs 7 nights with sleep + HRV, else progress only; under 21 nights it is labelled "sơ bộ". Sleep hours come from the slider bedtime and tomorrow's wake minus the 15 min latency. Tomorrow's score uses `measuredScoreParts` (extracted from M10.1 backfill scoring: sleep 35 + HRV/RHR 35 rescaled) against tomorrow's baselines; the range recomputes the score at predicted HRV plus/minus the fit's residual SD. Bands: heavy 80+, moderate 65+, light 50+, recover below.
+
+**Public safety:** unchanged server stripping (`api/_public.js`), and the public view hides the live strip, the forecast and the sticky note, and shows the hero without time chips ("Giờ cà phê, ăn tối, ngủ và dậy được giữ riêng tư"). Visitors' directives still compute not-enough-data from the stripped profile, so no exact time can render. Tests assert a day record carrying M12-era fields serves no directive clock time.
+
+**Tests:** `tests/liveday.test.js` (battery endpoints and charging, window boundaries incl. after-midnight bedtime, chip rules, streak breaking, note priority, live HR bounds), forecast tests in `tests/analysis.test.js` (slope recovery, later bedtime never better, 7-night gate, score bounds), M12 public test in `tests/api-public.test.js`. `ENGINE_VERSION` bumped to `2026-12-09-m12`; decision records unchanged.
+
+**Not in this PR:** the M12 brief API (`GET /api/brief`) and the M8.3 training week view from the plan file; this PR is the dashboard surface only.
+
+---
+
 ## PR order & prompts
 
 | PR | Prompt for Claude Code |

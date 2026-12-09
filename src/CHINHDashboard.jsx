@@ -5,7 +5,7 @@ import {
 import {
   Moon, HeartPulse, Activity, Sun, Dumbbell, Brain, Wind, ShoppingCart,
   BedDouble, Footprints, ClipboardCheck, X, Zap, BookOpen, Utensils,
-  Target, AlertOctagon, SlidersHorizontal, CheckCircle2, RefreshCw, CalendarRange, Cloud, CloudOff, LogOut, Mail, Settings,
+  Target, AlertOctagon, SlidersHorizontal, CheckCircle2, RefreshCw, CalendarRange, Cloud, CloudOff, LogOut, Mail, Settings, ChevronDown,
 } from "lucide-react";
 import {
   planDay, parseSyncHash, parseBackfillHash, mergeBackfill, scoreBackfilledDays, upsertDay, dateKey, weeklyReview,
@@ -13,6 +13,8 @@ import {
   learnProfile, applyWorkoutLog, markExtraDone, exerciseById,
   DEFAULT_CHECKIN, overnightOf, calendarOf, checkinDay, ingestSync, buildDecision,
   coachInput, coachConstraints, validateSession, sessionFromCoach,
+  shiftKey, toMin, computeBaselines, calculateRecovery, measuredScoreParts, daySession,
+  streaks, stickyNoteLine,
 } from "./engine.js";
 
 // The app is served both at chinh-recovery.vercel.app and under www.duychinhdinh.com/chinh-recovery
@@ -28,6 +30,12 @@ import HrLoadCard from "./components/HrLoadCard.jsx";
 import TrainingCard from "./components/TrainingCard.jsx";
 import TodayCard from "./components/TodayCard.jsx";
 import Ribbon from "./components/Ribbon.jsx";
+import LiveBar from "./components/LiveBar.jsx";
+import NowStrip from "./components/NowStrip.jsx";
+import ActionHero from "./components/ActionHero.jsx";
+import ForecastCard from "./components/ForecastCard.jsx";
+import GraphsGrid, { buildSeries7, buildHeatmap } from "./components/GraphsGrid.jsx";
+import { StickyNote, StreakRow, SignatureFooter } from "./components/PersonalBits.jsx";
 
 /* =========================================================================
    Storage (on this device only - wrapped so private mode never crashes)
@@ -779,6 +787,8 @@ export default function CHINHDashboard() {
   const [syncOpen, setSyncOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [restedPrompt, setRestedPrompt] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(today);
+  const [showDetails, setShowDetails] = useState(false);
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(!supabase);
   // Public read-only view (api/public): a visitor who isn't signed in and has no data of their own sees the
@@ -1108,6 +1118,51 @@ export default function CHINHDashboard() {
   const checkedInToday = history.some((h) => h.date === today && Number.isFinite(h.score));
   const hasCheckins = history.some((h) => Number.isFinite(h.score));
 
+
+  // ---- M12 minimal surface view model: today from planDay, past days from their records
+  const isTodaySel = selectedDate === today;
+  const selRecord = history.find((h) => h.date === selectedDate) || null;
+  const todayLive = { date: today, hrv: checkin.hrv, rhr: checkin.rhr, sleepHours: checkin.sleepHours, score: result.score };
+  const dayDots = buildSeries7(history, today, todayLive).map((d) => ({
+    date: d.date, score: d.score,
+    label: d.date === today ? "Nay" : ["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(`${d.date}T12:00:00`).getDay()],
+  }));
+  const series7 = buildSeries7(history, selectedDate, isTodaySel ? todayLive : null);
+  const heatmap = buildHeatmap(history, today, result.score);
+  const PART_VI = { sleep: "Ngủ", autonomic: "HRV và nhịp tim", soreness: "Đau mỏi", mental: "Năng lượng" };
+  const PART_COLOR = { sleep: "#818cf8", autonomic: "#22e58b", soreness: "#facc15", mental: "#22d3ee" };
+  const partsVi = (parts) => parts.map((p) => ({ ...p, labelVi: PART_VI[p.key] ?? p.label, color: PART_COLOR[p.key] ?? "#22d3ee" }));
+  const selParts = (() => {
+    if (isTodaySel) return partsVi(result.parts);
+    if (!selRecord) return [];
+    const b = computeBaselines(history, selectedDate, selRecord);
+    const rated = [selRecord.upper, selRecord.lower, selRecord.ankleHip, selRecord.energy].every(Number.isFinite);
+    if (rated && !selRecord.scoreEstimated) {
+      return partsVi(calculateRecovery(selRecord, b, { sleepNeedH: learned.sleepNeedH ?? undefined, today: selectedDate }).parts);
+    }
+    const m = measuredScoreParts(selRecord, b, learned.sleepNeedH);
+    return m ? partsVi([
+      { key: "sleep", label: "Sleep", weight: 35, value: m.sleep },
+      { key: "autonomic", label: "HRV & RHR", weight: 35, value: m.autonomic },
+    ]) : [];
+  })();
+  const plannedType = (planned) => ({ "full-a": "strength", "full-b": "strength", upper: "strength", lower: "strength", zone2: "endurance", football: "football", rest: "rest", mobility: "mobility" }[planned] ?? null);
+  const heroView = isTodaySel
+    ? { score: result.score, archetype, train: day.daily?.train ?? null, handstandBlock: day.daily?.handstand?.block ?? null,
+        stats: { hrv: checkin.hrv, rhr: checkin.rhr, sleepHours: checkin.sleepHours }, daily: day.daily, estimated: false, isToday: true }
+    : { score: selRecord?.score ?? null,
+        archetype: selRecord?.score != null ? getArchetype(selRecord.score) : { label: "CHƯA CÓ ĐIỂM", color: "#94a3b8" },
+        train: selRecord ? { type: daySession(selRecord)?.type ?? plannedType(selRecord.planned), label: daySession(selRecord)?.label ?? selRecord.planned ?? null } : null,
+        handstandBlock: null,
+        stats: { hrv: selRecord?.hrv ?? null, rhr: selRecord?.rhr ?? null, sleepHours: selRecord?.sleepHours ?? null },
+        daily: null, estimated: !!selRecord?.scoreEstimated, isToday: false,
+        dateLabel: shortDay(selectedDate) };
+  const wakeTodayMin = toMin(todayDay?.wakeTime) ?? toMin(profile?.usualWake);
+  const drillsRemaining = drills.filter((d) => !done[d.id]).length;
+  const sessionDoneToday = (todayDay?.workout?.exercises || []).length > 0;
+  const streakData = streaks(history, today, { sleepNeedH: learned.sleepNeedH });
+  const note = stickyNoteLine({ checkin: dayCheckin, score: result.score, debtH: day.sleepDebt });
+
   const review = useMemo(() => weeklyReview(history, today), [history, today]);
 
   return (
@@ -1185,6 +1240,52 @@ export default function CHINHDashboard() {
           </p>
         )}
 
+        <div className="mt-4">
+          <LiveBar weather={weather} syncAt={healthSync ? Date.parse(healthSync.at) : null} viewer={!!viewer} />
+        </div>
+
+        {!viewer && isTodaySel && day.daily && (
+          <div className="mt-4">
+            <NowStrip daily={day.daily} score={result.score} rhr={checkin.rhr}
+              drillsRemaining={drillsRemaining} sessionDone={sessionDoneToday} wakeMin={wakeTodayMin} />
+          </div>
+        )}
+        {!isTodaySel && (
+          <p className="mt-4 font-mono text-[11px] text-slate-500">Đang xem ngày cũ: {shortDay(selectedDate)}. Thẻ trực tiếp chỉ hiện cho hôm nay.</p>
+        )}
+
+        <div className="mt-4">
+          <ActionHero view={heroView} days={dayDots} selected={selectedDate} onSelect={setSelectedDate} hideTimes={!!viewer} />
+        </div>
+
+        {!viewer && isTodaySel && day.daily && (
+          <div className="mt-4">
+            <ForecastCard history={history} today={today} daily={day.daily} sleepNeedH={learned.sleepNeedH} />
+          </div>
+        )}
+
+        <div className="mt-4">
+          <GraphsGrid series7={series7} parts={selParts} heatmap={heatmap}
+            handstand={day.daily?.handstand} football={day.daily?.football}
+            ankleCleared={profile?.ankleCleared === true}
+            sleepNeedH={learned.sleepNeedH ?? 8}
+            selectedLabel={isTodaySel ? "hôm nay" : shortDay(selectedDate)} />
+        </div>
+
+        {!viewer && (
+          <div className="mt-4 flex flex-wrap items-start gap-4">
+            <StickyNote note={note} dateLabel={shortDate} />
+            <div className="min-w-0 flex-1 pt-2"><StreakRow streaks={streakData} /></div>
+          </div>
+        )}
+
+        <button onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.02] py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.05] focus-visible:ring-2 focus-visible:ring-cyan-300">
+          Chi tiết: kế hoạch, buổi tập, phân tích
+          <ChevronDown size={16} className={`transition-transform ${showDetails ? "rotate-180" : ""}`} />
+        </button>
+
+        {showDetails && (<>
         <div className="mt-6">
           {day.brief
             ? <BriefCard brief={day.brief} archetype={archetype} result={result} hideTimes={!!viewer} onOpenSettings={viewer ? undefined : () => setSettingsOpen(true)} />
@@ -1245,6 +1346,9 @@ export default function CHINHDashboard() {
             ? "Synced to your database. Visitors can see it read-only if the public dashboard is on."
             : "Your data stays in this browser on this device. Nothing is uploaded unless you turn on sync."}
         </p>
+        </>)}
+
+        <SignatureFooter viewer={!!viewer} />
       </div>
 
       {syncOpen && supabase && (
