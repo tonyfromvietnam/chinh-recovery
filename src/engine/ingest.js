@@ -7,7 +7,7 @@ import { shiftKey } from "./util.js";
 import { planDay, upsertDay, applyYesterday, learnProfile } from "../engine.js";
 
 /* Bump when scoring, directions or the plan change, so every stored decision says which rules made it */
-export const ENGINE_VERSION = "2026-12-09";
+export const ENGINE_VERSION = "2026-12-09-m10";
 
 /* Example values used until the first real check-in */
 export const DEFAULT_CHECKIN = {
@@ -116,6 +116,17 @@ export function buildDecision({ plan, checkin, today, source, now, version = ENG
       freshnessDaysAgo: plan.freshness?.daysAgo ?? null,
     },
     session,
+    // M10: the five daily directives with their reasons. Decision records are private (never served
+    // by api/public), so the exact times belong here and nowhere public.
+    daily: plan.daily ? {
+      train: { type: plan.daily.train.type, label: plan.daily.train.label, reason: plan.daily.train.reason },
+      coffee: { time: plan.daily.coffee.time, reason: plan.daily.coffee.reason },
+      dinner: { time: plan.daily.dinner.time, reason: plan.daily.dinner.reason },
+      bedtime: { time: plan.daily.bedtime.time, reason: plan.daily.bedtime.reason },
+      wakeTomorrow: { time: plan.daily.wake.time, reason: plan.daily.wake.reason },
+      handstand: { rung: plan.daily.handstand.progress.rung, bestHoldSec: plan.daily.handstand.progress.bestHoldSec,
+        sessionsThisWeek: plan.daily.handstand.progress.sessionsThisWeek, blockIncluded: plan.daily.handstand.block.included },
+    } : null,
     drills: plan.drills.map((d) => d.id),
   };
 }

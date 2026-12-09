@@ -34,6 +34,33 @@ test("public: bed and wake times and the rest-day reason never leave the server"
   assert.equal("chronotypeMin" in res.json.learned, false, "body-clock timing stays private");
 });
 
+test("public: M10 directive times and reasons never leave the server, and visitors get not-enough-data instead", async () => {
+  // A day record that somehow carries directive times (CHINH never stores them) is stripped all the same
+  const withTimes = { date: "2026-10-29", hrv: 62, rhr: 53, sleepHours: 7.5, score: 72, updatedAt: 3,
+    daily: { coffee: { time: "13:52", reason: "Bedtime 22:40 minus 8.8 h" } },
+    wakeTomorrow: "06:30", coffeeCutoff: "13:52", dinnerFinish: "19:40", bedtime: "22:40" };
+  const db2 = { loadDays: async () => [...days, withTimes], loadProfile: async () => profile };
+  const res = await handlePublic({ method: "GET", env: ENV, db: db2, now: NOW });
+  const text = JSON.stringify(res.json);
+  for (const secret of ["13:52", "06:30", "19:40", "22:40", "daily", "wakeTomorrow", "coffeeCutoff", "dinnerFinish", "bedtime", "minus 8.8"]) {
+    assert.equal(text.includes(secret), false, `${secret} must not be served`);
+  }
+  // Session type and handstand progress are public-safe and still answer from the stripped data
+  const richHistory = Array.from({ length: 12 }, (_, i) => ({
+    date: shiftKey("2026-10-29", -(12 - i)), hrv: 60 + (i % 3) - 1, rhr: 54, sleepHours: 7.5, score: 70,
+    bedTime: "23:10", wakeTime: "07:02", hrvWindow: "overnight", hrvCount: 3,
+  })).map(publicDay);
+  const plan = planDay({ checkin: { hrv: 62, rhr: 53, sleepHours: 7.5, sleepQuality: 7, upper: 2, lower: 2, ankleHip: 2, energy: 4, hrvBaseline: 60, rhrBaseline: 55 },
+    history: richHistory, today: "2026-10-29",
+    profile: { ...publicProfile(profile), template: { thu: "full-a" } } });
+  assert.equal(plan.daily.train.type, "strength", "the session type may be shown");
+  for (const k of ["coffee", "dinner", "bedtime", "wake"]) {
+    assert.equal(plan.daily[k].status, "not-enough-data", `${k} must not be fabricated for visitors`);
+    assert.equal(plan.daily[k].time, null, k);
+  }
+  assert.equal(plan.daily.handstand.progress.rung, 1, "handstand progress may be shown");
+});
+
 test("public: a rest day still plans as recovery, without saying why", () => {
   const plan = planDay({ checkin: { ...publicDay(days[1]), upper: 2, lower: 2, ankleHip: 2, energy: 3, sleepQuality: 5 },
     history: days.map(publicDay), today: "2026-10-28" });

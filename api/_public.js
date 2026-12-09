@@ -2,6 +2,9 @@
    GET /api/public — the owner's dashboard data for visitors, read-only.
    The owner chose to publish everything except a few things, removed HERE (on the server) so they never
    leave it: bed and wake times (days and settings), calendar busy times and football kick-offs (M9),
+   the M10 directive times and their reasons (coffee, dinner, bedtime, wake tomorrow — they are
+   computed in the browser from the stripped profile, so they come out as not-enough-data there,
+   and the strip list below keeps them out of day records should one ever be stored),
    and the reason for a rest day (ill / high stress becomes "rest"). Off unless PUBLIC_DASHBOARD=on
    in Vercel. Decision records are never served.
    Storage is passed in, so this is tested with no network.
@@ -10,7 +13,8 @@ import { londonDate, learnProfile } from "../src/engine.js";
 
 export const PUBLIC_DASHBOARD = {
   cacheSec: 60, // Vercel's edge keeps the answer a minute
-  privateDayKeys: ["bedTime", "wakeTime", "busy", "busyTomorrow", "footballAt"],
+  privateDayKeys: ["bedTime", "wakeTime", "busy", "busyTomorrow", "footballAt",
+    "daily", "dailyDirectives", "wakeTomorrow", "coffeeCutoff", "dinnerFinish", "bedtime"],
   privateProfileKeys: ["usualWake", "wakeByDay", "weekendWake"],
 };
 

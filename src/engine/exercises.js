@@ -99,6 +99,13 @@ export const EXERCISES = [
   L("balance", 4, "Single-leg reach (star excursion)", [5, 5], { ...S, ...A1, sets: 3 }),
   L("balance", 5, "Hop and stick", [5, 5], { ...S, ...A2, sets: 3 }),
   L("balance", 6, "Lateral hop and stick", [5, 5], { ...S, ...A2, sets: 3 }),
+  // Handstand ladder (M10): timed holds; the top of the range on every set, 2 sessions running, moves up (M8.2)
+  L("handstand", 1, "Wrist prep and weight shifts", [30, 45], { unit: "s", sets: 3 }),
+  L("handstand", 2, "Shoulder plank, hollow and protracted", [30, 45], { unit: "s", sets: 3 }),
+  L("handstand", 3, "Chest-to-wall handstand", [20, 30], { unit: "s", sets: 3 }),
+  L("handstand", 4, "Kick-up to wall, controlled landing", [10, 20], { unit: "s", sets: 3 }),
+  L("handstand", 5, "Short freestanding hold", [5, 10], { unit: "s", sets: 3 }),
+  L("handstand", 6, "Freestanding hold", [15, 30], { unit: "s", sets: 3 }),
 ];
 
 /* Loaded end-range drills, one in the rest after each superset pair */
@@ -130,6 +137,8 @@ export const TRAINING = {
   powerGate: { ankleHipBelow: 3, lowerBelow: 4, balanceRung: 4 },
   defaultEquipment: ["bands", "bar", "dip"],
   defaultMinutes: 30,
+  // M10 handstand skill block: 5–10 min at the start of strength and mobility sessions
+  handstand: { startRung: 1, skillMinutes: 5, mobilitySkillMinutes: 8, upperSoreMax: 4, sets: 3 },
 };
 
 export const dayTypeOf = (planned) => TRAINING.legacy[planned] ?? planned ?? null;
@@ -250,11 +259,29 @@ export function formatDose(ex, sets = ex.sets) {
   return `${sets ? `${sets} × ` : ""}${reps}${ex.unit === "s" ? " s" : ""}${ex.side ? " / side" : ""}`;
 }
 
-/* 5 min warm-up and power + 45 s a set + the rest after each pair */
+/* 5 min warm-up and power + the handstand skill block (M10) + 45 s a set + the rest after each pair */
 export function estimateMinutes(session) {
   if (!session?.blocks?.length) return 0;
   const sec = session.blocks.reduce((s, b) => s + b.rounds * (b.pair.length * TRAINING.secPerSet + b.restSec), 0);
-  return Math.round((TRAINING.warmupMin * 60 + sec) / 60);
+  return Math.round((TRAINING.warmupMin * 60 + (session.skill?.minutes ?? 0) * 60 + sec) / 60);
+}
+
+/* M10: today's handstand skill block, or null. Strength sessions only here (mobility days get theirs
+   from handstandBlock in directives.js); never on reduce/recover days or with sore shoulders/wrists. */
+export function handstandSkill({ history = [], checkin = {}, decision = null, equipment = TRAINING.defaultEquipment } = {}) {
+  if (["reduce", "recover"].includes(decision?.decision)) return null;
+  if (isNum(checkin.upper) && checkin.upper >= TRAINING.handstand.upperSoreMax) return null;
+  const next = nextRung(history, "handstand");
+  const ex = pickRung("handstand", next?.rung ?? TRAINING.handstand.startRung, { equipment, ankleMax: 2 });
+  if (!ex) return null;
+  const minutes = TRAINING.handstand.skillMinutes;
+  return {
+    minutes,
+    exercise: { id: ex.id, pattern: ex.pattern, rung: ex.rung, name: ex.name, sets: ex.sets ?? TRAINING.handstand.sets,
+      reps: ex.reps, unit: ex.unit, side: ex.side, extra: 0, change: next?.change ?? "start" },
+    criterion: `Hold ${ex.reps[1]} s on every set in 2 sessions running to move up.`,
+    reason: `${minutes} min handstand skill first: rung ${ex.rung} (${ex.name}), ${formatDose(ex)}.`,
+  };
 }
 
 const has = (directives, id, level) => directives.some((d) => d.id === id && (!level || d.level === level));
@@ -274,7 +301,7 @@ export function buildSession({ dayType, archetypeId, decision = null, directives
   const stop = has(directives, "hrv-low", "stop") || has(directives, "rhr-high", "stop") || has(directives, "override");
   if (archetypeId === "restore" || stop || decision?.decision === "recover") {
     const why = archetypeId === "restore" ? "Active Restoration day" : stop ? "Autonomic or illness warning today" : "Today's decision is recover";
-    return { type, label, recovery: true, power: [], blocks: [], minutes: 0, sessionMinutes,
+    return { type, label, recovery: true, power: [], blocks: [], skill: null, minutes: 0, sessionMinutes,
       why: `${why}: no strength or power work. The mobility panel (with balance) is today's session.` };
   }
 
@@ -286,7 +313,7 @@ export function buildSession({ dayType, archetypeId, decision = null, directives
   const reduce = decision?.decision === "reduce";
   const baseRounds = Math.max(1, TRAINING.roundsByMinutes[sessionMinutes] - (high ? 0 : 1) - (reduce ? 1 : 0));
   const failure = high && !["cap", "reduce"].includes(decision?.decision); // a capped or reduced day never goes to failure
-  const why = [high ? `High Output: all rounds${failure ? ", last set to failure" : ""}` : "Balanced Flow: one round fewer, 2–3 reps in reserve"];
+  const why = [high ? `High Output: full rounds within the time budget${failure ? ", last set to failure" : ""}` : "Balanced Flow: one round fewer, 2–3 reps in reserve"];
   if (reduce) why.push("today's decision is reduce: one more round off");
   if (high && decision?.decision === "cap") why.push("capped at RPE 8: no sets to failure");
   if (flare) why.push(`ankle/hip ${checkin.ankleHip}/5: no jumping or hopping`);
@@ -329,12 +356,18 @@ export function buildSession({ dayType, archetypeId, decision = null, directives
   const powerItems = power.filter(Boolean).map((ex) => ({ id: ex.id, pattern: ex.pattern, rung: ex.rung, name: ex.name, sets: ex.sets, reps: ex.reps, unit: ex.unit, side: ex.side, effort: "fast, stop when reps slow" }));
   if (!legsReady) why.push("leg power stays at the glute-bridge rung until the ankle is ready (balance rung 4, ankle/hip < 3)");
 
+  // M10: the handstand skill block opens the session, inside the same time budget
+  const skill = handstandSkill({ history, checkin, decision, equipment });
+  if (skill) why.push(`handstand skill ${skill.minutes} min first (rung ${skill.exercise.rung})`);
+  else if (reduce) why.push("no handstand skill on a reduce day");
+  else if (isNum(checkin.upper) && checkin.upper >= TRAINING.handstand.upperSoreMax) why.push(`no handstand skill: upper-body soreness ${checkin.upper}/5`);
+
   // The facts behind today's rules, so the AI trainer (M8.4) is checked against exactly the same limits
   const context = { equipment, sessionMinutes, ankleMax, flare, soreLegs, footballTomorrow: !!footballTomorrow, legsReady, high, failure,
-    powerCount: high ? 2 : 1 };
+    powerCount: high ? 2 : 1, skillMinutes: skill?.minutes ?? 0 };
 
   // Keep inside the time budget: take a round off the longest pair until it fits
-  const session = { type, label, recovery: false, power: powerItems, blocks, sessionMinutes, why: why.join("; ") + ".", context };
+  const session = { type, label, recovery: false, power: powerItems, blocks, skill, sessionMinutes, why: why.join("; ") + ".", context };
   while (estimateMinutes(session) > sessionMinutes) {
     const b = [...session.blocks].sort((x, y) => y.rounds - x.rounds)[0];
     if (!b || b.rounds <= 1) break;

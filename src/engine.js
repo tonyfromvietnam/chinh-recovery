@@ -17,6 +17,7 @@ import { baselineNights, chronotypeShiftMin } from "./engine/learning.js";
 import { zoneMinutes, autoSession, hrLoadSummary, personalMaxHr, activityVitals, addEasyWalk, spo2Status, sleepStages } from "./engine/strap.js";
 import { buildSession, mobilityExtras, isStrengthDay, dayTypeOf, formatDose } from "./engine/exercises.js";
 import { parseBusy, fitScheduleToCalendar, weatherNotes, weatherSummary, dataFreshness } from "./engine/calendar.js";
+import { dailyDirectives, wakeTomorrow, coffeeCutoff, dinnerFinish } from "./engine/directives.js";
 
 export { dateKey, shiftKey };
 export * from "./engine/util.js";
@@ -29,6 +30,7 @@ export * from "./engine/exercises.js";
 export * from "./engine/ingest.js";
 export * from "./engine/coach.js";
 export * from "./engine/calendar.js";
+export * from "./engine/directives.js";
 
 export const SLEEP_TARGET_H = 8;
 export const BASELINE_WINDOW_DAYS = 30;
@@ -608,13 +610,54 @@ export function planDay({ checkin, history, today, profile = null, weather = nul
   if (session && !session.recovery) {
     schedule = schedule.map((i) => (i.slot !== "training" ? i : { ...i, type: "training", dur: session.minutes,
       title: `${session.label} · ${session.minutes} min${{ cap: " — cap at RPE 8", push: " — push", reduce: " — reduced" }[decision?.decision] ?? ""}`,
-      detail: `${session.blocks.map((b) => b.pair.map((p) => p.name).join(" + ")).join(" · ")}. ${decision?.detail ?? ""}`.trim() }));
+      detail: `${session.skill ? `Handstand skill ${session.skill.minutes} min first. ` : ""}${session.blocks.map((b) => b.pair.map((p) => p.name).join(" + ")).join(" · ")}. ${decision?.detail ?? ""}`.trim() }));
+  }
+
+  // ---- Tonight and tomorrow morning (M10): wake first (tomorrow's calendar can pull it earlier),
+  // then the bedtime from that wake, so the two always agree. The provisional bedtime from the
+  // usual wake is what wakeTomorrow protects the sleep need against.
+  const debt = sleepDebt(checkin.sleepHours, baselines.recentSleep, sleepNeedH);
+  const tomorrow = shiftKey(today, 1);
+  let bed = null, wake = null, coffee = null, dinner = null, avgBed7 = null;
+  if (profile) {
+    avgBed7 = avgBedtime7(withToday, today);
+    const hardTomorrow = isHardSession(tomorrowPlanned);
+    const bed0 = targetBedtime({ wakeTomorrow: wakeFor(profile, tomorrow), sleepNeedH, debtH: debt, hardTomorrow, avgBed7 });
+    const wakeKnown = isHHMM(profile.usualWake) || (profile.wakeByDay && Object.values(profile.wakeByDay).some(isHHMM));
+    const weekdayWake = ["mon", "tue", "wed", "thu", "fri"].map((d) => profile.wakeByDay?.[d]).find(isHHMM) ?? profile.usualWake;
+    wake = wakeTomorrow({ busyTomorrow: checkin.busyTomorrow ?? null, sleepNeedH, chronotype: learned.chronotypeMin ?? null,
+      debtH: debt, usualWake: wakeKnown ? wakeFor(profile, tomorrow) : null, weekdayWake,
+      bedtime: bed0.time, tomorrow, sleepNeedLearned: isNum(learned.sleepNeedH) });
+    bed = wake.status === "ready"
+      ? targetBedtime({ wakeTomorrow: wake.time, sleepNeedH, debtH: debt, hardTomorrow, avgBed7 })
+      : bed0;
+    coffee = coffeeCutoff({ bedtime: bed.time, debtH: debt, trend });
+    dinner = dinnerFinish({ bedtime: bed.time, footballAt: checkin.footballAt || null });
+  }
+
+  // ---- The five daily directives (M10). Computed before the calendar fit so an endurance or
+  // mobility answer can shape the training slot the calendar then moves around busy time.
+  const footballStop = directives.find((d) => d.level === "stop" && ["ankle-flare", "hrv-low", "rhr-high", "override"].includes(d.id));
+  const footballBlocked = !!footballStop || decision?.decision === "recover";
+  const daily = dailyDirectives({ archetypeId: archetype.id, score: result.score, decision, directives, planned,
+    checkin, history, today, profile, learned, trend, debtH: debt, sleepNeedH,
+    sleepNeedLearned: isNum(learned.sleepNeedH), bedtime: wake?.status === "ready" ? bed : null, wake,
+    footballAt: checkin.footballAt || null, footballBlocked, session });
+  if (daily.train.type === "endurance" && planned !== "zone2" && !checkin.footballAt) {
+    schedule = schedule.map((i) => (i.slot !== "training" ? i : { ...i, type: "training", dur: 30,
+      title: "Zone 2 · 20–40 min (low ankle impact)", detail: daily.train.reason }));
+  }
+  if (daily.train.type === "mobility" && daily.handstand.block.included) {
+    let noted = false;
+    schedule = schedule.map((i) => {
+      if (noted || i.type !== "mobility") return i;
+      noted = true;
+      return { ...i, detail: `Start with the handstand skill block: ${daily.handstand.block.exercise.name}, ${daily.handstand.block.exercise.dose}. ${i.detail}` };
+    });
   }
 
   // ---- Fit the plan around today's real calendar (M9). A fixture in the calendar replaces the
   // training slot unless a stop direction or a recover decision rules football out.
-  const footballStop = directives.find((d) => d.level === "stop" && ["ankle-flare", "hrv-low", "rhr-high", "override"].includes(d.id));
-  const footballBlocked = !!footballStop || decision?.decision === "recover";
   const calendar = fitScheduleToCalendar(schedule, {
     busy: checkin.busy || [],
     footballAt: checkin.footballAt || null,
@@ -624,15 +667,12 @@ export function planDay({ checkin, history, today, profile = null, weather = nul
   schedule = calendar.schedule;
 
   // ---- Morning brief (needs a profile)
-  const debt = sleepDebt(checkin.sleepHours, baselines.recentSleep, sleepNeedH);
   let brief = null;
   if (profile) {
-    const avgBed7 = avgBedtime7(withToday, today);
-    const bed = targetBedtime({ wakeTomorrow: wakeFor(profile, shiftKey(today, 1)), sleepNeedH, debtH: debt,
-      hardTomorrow: isHardSession(tomorrowPlanned), avgBed7 });
-    const cutoffs = eveningCutoffs(bed.time);
+    const cutoffs = { ...eveningCutoffs(bed.time), coffee: coffee.time, lastMeal: dinner.standardTime };
     brief = {
       planned, tomorrowPlanned, decision, bedtime: bed, cutoffs, sleepNeedH,
+      wakeTomorrow: wake, coffee, dinner,
       sleepNeedLearned: isNum(learned.sleepNeedH),
       focus: dailyFocus({ result, debt, trend, checkin, bedtime: bed.time, avgBed7, lastBed: checkin.bedTime }),
       fact: factOfTheDay(factContext({ checkin, result, debt, trend, planned, today,
@@ -652,7 +692,7 @@ export function planDay({ checkin, history, today, profile = null, weather = nul
     sleepDebt: debt,
     confidence: dataConfidence({ ...checkin, override }),
     baselineNights: baselineNights(withToday, today),
-    trend, planned, decision, brief,
+    trend, planned, decision, brief, daily,
     calendar: { busyMinutes: calendar.busyMinutes, moved: calendar.moved, shortened: calendar.shortened,
       dropped: calendar.dropped, football: calendar.football },
     weather: weather ? { summary: weatherSummary(weather), notes: weatherNotes(weather, { archetypeId: archetype.id }) } : null,

@@ -25,6 +25,7 @@ Set-up guide for the Shortcut: [docs/APPLE_HEALTH_SHORTCUT.md](docs/APPLE_HEALTH
 - **Adaptive schedule:** swaps training on low-HRV days, moves wind-down earlier under sleep debt, blocks football on ankle flares.
 - **Calendar-aware plan (M9):** the Shortcut can send today's busy times (never titles) and a football kick-off. Movable blocks shift around meetings, deep work takes the longest free morning block, and a fixture adds the pre-match meal, FIFA 11+ warm-up and recovery dinner unless a stop direction rules football out. London weather adds indoor/outdoor and hydration notes, and a freshness banner warns when the newest data is 2+ days old.
 - **Mobility panel** ranked by stiffness: Knee-to-Wall Pulses, 90/90 Hip Switches, Cossack Squats, World's Greatest Stretch, plus loaded drills on higher-recovery days.
+- **Today card (M10):** five answers each morning, each with its number — what to train (strength / Zone 2 / mobility / rest, from the archetype, directions and weekly Zone 2 count), last coffee (bedtime − 8.8 h, earlier under sleep debt), dinner finished by (bedtime − 3 h, pre-match meal on football evenings), bedtime, and tomorrow's wake time (pulled earlier by an early first meeting, weekend jetlag kept under 1 h). A handstand ladder (wrist prep → freestanding hold) opens strength and mobility sessions as a 5–10 min skill block and progresses on logged holds. Exact times stay private: visitors see the session type and progress only.
 
 ## Run it
 
@@ -60,7 +61,7 @@ docs/                  Apple Health Shortcut guide
 - [x] M8.2 30-second session log and automatic progression (rungs up and down, bands as half a rung)
 - [x] M8.4 AI trainer (rule-checked sessions with a rule-based fallback); M8.3 training week view still to do
 - [x] M9 Day context: calendar busy times and football fixtures from the Shortcut, London weather notes, data-freshness warnings (owner request, 9 Dec 2026; Shortcut guide section 2e)
-- [ ] M10 Daily directives card (train what, coffee/dinner/bed/wake times), handstand ladder, Zone 2 by ankle phase
+- [x] M10 Daily directives: Today card with the five answers (train what, coffee/dinner/bed/wake times with reasons), handstand ladder and skill block, Zone 2 gated by ankle phase, mobility/football progress (owner request, 9 Dec 2026)
 - [ ] M11 Passive learning from strap, calendar and weather tags; does the score predict good sessions?
 - [ ] M12 Brief API for the owner's morning briefing, public-safe dashboard, M8.3 week view
 

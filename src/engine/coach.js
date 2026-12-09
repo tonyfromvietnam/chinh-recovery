@@ -22,7 +22,7 @@ export const COACH = {
   whyMaxChars: 400,
 };
 
-const COACHED = (e) => e.pattern !== "balance"; // balance lives in the mobility panel, not the AI's to choose
+const COACHED = (e) => e.pattern !== "balance" && e.pattern !== "handstand"; // balance lives in the mobility panel and the handstand skill block (M10) is the engine's, not the AI's to choose
 const isPower = (pattern) => pattern.startsWith("power");
 
 /* What the session may contain today, from buildSession's context and the log */
@@ -42,6 +42,7 @@ export function coachConstraints({ session, history = [], today }) {
   return {
     dayType: session.type, equipment: ctx.equipment, sessionMinutes: ctx.sessionMinutes, ankleMax: ctx.ankleMax,
     legPowerAllowed: !!ctx.legsReady, powerCount: ctx.powerCount, failureAllowed: !!ctx.failure,
+    skillMinutes: ctx.skillMinutes ?? 0, // M10: the handstand block opens the session inside the same budget
     noNordic: !!ctx.footballTomorrow || nordicRecent, rungs, restRange: TRAINING.restRange,
   };
 }
@@ -84,7 +85,7 @@ export function coachInput({ plan, history = [], profile = null, today }) {
       directions: (plan.directives || []).map((d) => ({ id: d.id, level: d.level, why: d.why })),
     },
     limits: {
-      sessionMinutes: c.sessionMinutes, equipment: c.equipment, maxAnkleLoad: c.ankleMax,
+      sessionMinutes: c.sessionMinutes, skillMinutes: c.skillMinutes, equipment: c.equipment, maxAnkleLoad: c.ankleMax,
       legPowerAboveRung0: c.legPowerAllowed, powerExercises: c.powerCount, lastSetToFailureAllowed: c.failureAllowed,
       nordicAllowed: !c.noNordic, restSec: c.restRange, rungs: c.rungs, rungTolerance: COACH.rungTolerance,
     },
@@ -193,7 +194,7 @@ export function validateSession(ai, c) {
   const ids = ai.blocks.flatMap((b) => (b?.pair || []).map((p) => p?.id));
   if (new Set(ids).size !== ids.length) fail("An exercise appears twice.");
 
-  if (!errors.length && estimateMinutes(ai) > c.sessionMinutes) fail(`Takes ${estimateMinutes(ai)} min, over the ${c.sessionMinutes}-min plan.`);
+  if (!errors.length && estimateMinutes(ai) + (c.skillMinutes ?? 0) > c.sessionMinutes) fail(`Takes ${estimateMinutes(ai) + (c.skillMinutes ?? 0)} min with the handstand skill block, over the ${c.sessionMinutes}-min plan.`);
   return { ok: errors.length === 0, errors };
 }
 

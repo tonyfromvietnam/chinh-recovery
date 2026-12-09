@@ -30,7 +30,7 @@ function ExerciseRow({ e }) {
 
 /* One entry per exercise, pre-filled with the top of its target (or what was logged earlier today) */
 function initialRows(session, logged) {
-  const items = [...session.power, ...session.blocks.flatMap((b) => b.pair)];
+  const items = [...(session.skill ? [session.skill.exercise] : []), ...session.power, ...session.blocks.flatMap((b) => b.pair)];
   return items.map((e) => {
     const prev = logged?.exercises?.find((x) => x.id === e.id);
     const top = e.reps[1];
@@ -130,6 +130,16 @@ export default function TrainingCard({ session, logged = null, onSaveLog, onOpen
           onSave={(w) => { onSaveLog(w); setLogging(false); }} />
       ) : (
         <>
+          {session.skill && (
+            <div className="mt-4 rounded-xl border border-cyan-300/15 bg-cyan-300/[0.04] p-3">
+              <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-cyan-200/90">
+                <Timer size={13} /> Handstand skill · {session.skill.minutes} min first
+              </p>
+              <ul className="mt-2 space-y-1"><ExerciseRow e={session.skill.exercise} /></ul>
+              <p className="mt-1 text-xs text-slate-400">{session.skill.criterion} Log the hold seconds with the session below.</p>
+            </div>
+          )}
+
           {session.power.length > 0 && (
             <div className="mt-4 rounded-xl border border-amber-300/15 bg-amber-300/[0.04] p-3">
               <p className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-amber-200/90">

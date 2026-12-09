@@ -619,9 +619,39 @@ Stored on today's record as `busy` / `footballAt` / `busyTomorrow` (minutes, mer
 `tests/calendar.test.js`: parsing and merging, moves, deep-work gap choice, shorten-then-drop, fixture blocks, blocked fixture, plan integration, ingest storage and no carry-over, weather notes, freshness. `tests/api-public.test.js`: calendar fields never leave the server.
 
 ### Next milestones (owner's 90-day questions)
-- **M10:** daily directives card (train what — strength / Zone 2 / mobility / rest; coffee, dinner, bed and tomorrow's wake times with reasons), handstand ladder, Zone 2 gated by ankle phase.
 - **M11:** passive tags from strap + calendar + weather, predictive check against M8.2 session quality.
 - **M12:** `GET /api/brief` for the owner's morning briefing (token for full directives, public-safe subset without), M8.3 training week view.
+
+---
+
+## M10 — Daily directives: the five answers, handstand, Zone 2 (owner request, 9 Dec 2026)
+
+**Status:** built (`src/engine/directives.js`, `tests/directives.test.js`, `TodayCard`; handstand ladder in `src/engine/exercises.js`).
+
+The owner asked CHINH to answer five questions every morning, each with its number: what to train today, last coffee, dinner finished by, bedtime tonight, wake tomorrow — on the road to handstand, football after ankle rehab, and a healthy, flexible body. No new logging: everything comes from the strap, the check-in, the calendar (M9) and the M8.2 session log.
+
+### Engine (`src/engine/directives.js`, config `DAILY`)
+- **`dailySessionType`** extends `trainingDecision` (which still sets how hard) with what kind of day it is. Precedence: override, a recover decision or an RHR stop → `rest`; Active Restoration archetype or any other stop (low HRV, ankle flare) → `mobility`; a fixture that is on → `football`; a Full A/B template day → `strength` (sore legs are eased inside the session, M8.1); weekly Zone 2 target (1–2 sessions of 20–40 min, counted from logged/auto sessions and HR zone-2 minutes) unmet **and** lower-body soreness ≥ 4 or football inside its recovery window (learned hours, else 48 h) → `endurance`, low ankle impact (bike / gentle incline walk) until the return-to-football criteria are recorded in CHINH; a rest template day → `rest`. No template → not-enough-data. The day before football keeps the M8.1 rule (no Nordic, one leg round fewer) inside `buildSession`; the matrix only names it.
+- **`wakeTomorrow({busyTomorrow, sleepNeedH, chronotype, debtH, …})`**: the usual wake for tomorrow's weekday; tomorrow's first busy block pulls it earlier (block start − `prepMin` 60), but not into the sleep need (provisional bedtime + need + latency) unless sleep debt is under `lowDebtH` (1 h) — with high debt the bedtime moves earlier instead. Weekend wakes are clamped within `jetlagMaxMin` (60) of the weekday wake. `planDay` computes wake first, then the bedtime from that wake via the existing `targetBedtime` (learned sleep need, debt repay, hard tomorrow, clamped 45 min earlier / 30 min later than the 7-day average bedtime), so bed and wake always agree.
+- **`coffeeCutoff`**: bedtime − 8.8 h (`TARGETS.caffeineCutoffH`); a further −1 h when sleep debt ≥ 1 h or the 7-day HRV trend is below range. The reason states the numbers and that it is a population cut-off, not personalised (no caffeine intake data). The brief's cut-off uses it, so BriefCard and the Today card agree.
+- **`dinnerFinish`**: bedtime − 3 h; on football evenings (kick-off ≥ 17:00) the main meal is the pre-match meal (M9 timings) and the post-match meal stays light, finished by the standard cut-off. The schedule keeps using the standard cut-off, as before.
+- **Missing inputs** (no profile, no wake config, no bedtime) return `{status: "not-enough-data", time: null, missing, reason}` — never a fabricated time. The unlearned sleep need stays the existing 8 h default and is labelled as such.
+
+### Handstand (M8.2 progression, reused)
+- Ladder `handstand` 1–6 in `EXERCISES`: wrist prep and weight shifts → shoulder plank → chest-to-wall → kick-up to wall → short freestanding hold → freestanding hold. Timed holds; top of the range on every set in 2 sessions running moves up (`nextRung`, unchanged).
+- Skill block (`TRAINING.handstand`: 5 min in strength sessions, 8 min on mobility days): at the start of strength and mobility sessions only; never on reduce/recover days, under an HRV/RHR stop, or with upper-body soreness ≥ 4. Inside the session time budget (`estimateMinutes` counts it, so rounds give way first). The AI trainer never chooses it (`coach.js` excludes the pattern and validates the budget including `skillMinutes`); holds are logged with the session log.
+- Progress: current rung, best hold seconds, sessions this week (`handstandProgress`); no log → not-enough-data with progress text.
+
+### Flexibility and football progress
+- `mobilityWeek`: days this week (Mon–today) completing the 4 mandatory drills plus balance (drills ticked + `extrasDone.balance`), against a 5-day target; no ticks recorded → not-enough-data.
+- `footballProgress`: learned post-match recovery hours and match count where the engine already computes them (`learnProfile`), else progress towards 4 matches. The 5 return-to-football criteria live on the owner's rehab page, not in CHINH: exposed as an explicit not-enough-data state, and Zone 2 stays low impact until they are recorded here (a future `profile.ankleCleared` flag lifts the restriction).
+
+### UI and privacy
+- `TodayCard` ("Your five answers") under the brief: train type, last coffee, dinner finished by, bedtime, wake tomorrow, each with its reason, plus handstand rung/best hold/sessions, mobility week and football progress.
+- Exact times are private by default. Directive times are computed in the browser and never stored on a day record; the decision record carries them (`buildDecision.daily`, private, never served). `api/_public.js` strips the wake config, so a visitor's plan computes the times as not-enough-data, and `TodayCard hideTimes` hides the time rows for visitors; session type and handstand progress may show. `ENGINE_VERSION` bumped to `2026-12-09-m10` (second bump on 2026-12-09, after M9's date-only bump).
+
+### Tests
+`tests/directives.test.js`: matrix outcomes for archetype/direction/ankle combinations, wake pull-earlier with and without sleep-need protection, weekend jetlag clamp, coffee earlier with high debt (numbers in the reason), dinner football exception, handstand block absent on reduce/recover/sore-shoulder days, rung-up after 2 qualifying sessions, missing inputs → not-enough-data, planDay agreement (wake↔bedtime, brief↔directives) and the day-before-football leg rule. `tests/api-public.test.js`: no directive time field or value leaves the server. Two M8.1 expectations updated where the skill block legitimately changes the session: High Output keeps 8 of 9 rounds inside the 30-min budget (was 9), and the 30-min session now estimates 30 min including the 5-min skill block (was 28).
 
 ---
 
