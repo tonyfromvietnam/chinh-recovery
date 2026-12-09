@@ -665,6 +665,30 @@ The owner asked CHINH to answer five questions every morning, each with its numb
 
 ---
 
+## M11 - Analysis: from data to decisions (owner request, 9 Dec 2026)
+
+**Why:** the strap produces plenty of data, but findings stopped at learned profile values and two tag effects. M11 (`src/engine/analysis.js`, shown in `AnalysisCard`) turns the same history into ranked drivers, habit effects, sleep patterns and a weekly digest with concrete actions. Analysis never changes the score, the weights or the decision records; it only reads.
+
+**Rules that hold everywhere:** missing data is unknown, never 0 and never "no" (a day with no calendar data is excluded from the busy-day comparison, not counted as a quiet day); every conclusion states its number and waits for its gate; below the gate the card shows progress (`n=X/8`), not a verdict. Tunable numbers live in `ANALYSIS`.
+
+**Passive tags** (`analysisTag`, exposure day D, outcomes on the mornings after D): `football` (session or kick-off on D), `hard-session` (HR load at or over 120 TRIMP, else a logged session with a failed last set or 40+ minutes), `busy-day` (busy minutes at or over 360), `irregular-bed` (that night's bedtime 45+ min from the mean of the previous 7 nights, at least 4 known), `short-sleep` (that night under 7 h), `hot-day` (stored `weatherMaxC` at or over 26 °C; the dashboard now persists the day's max temperature on the day record), `travel-day` (conservative: no strap readings at all and one busy block of 480+ min). Effects are Welch differences with 95 % CI on next-morning HRV %, resting HR and score, gated at 8 days with and 8 without (the M5 rule); a CI containing 0 reads "no clear effect".
+
+**Driver ranking** (`driverRanking`): Spearman correlation of sleep hours, bedtime, sleep midpoint, HR load, steps, busy minutes and session effort (from the workout log's easy/right/failed) against next-morning HRV %, next-morning score and same-day session quality. Session quality is 0..1: half from hitting the top of the rep target on every set, half from last-set feel. A driver is ranked from 14 pairs; strength reads strong (|r| at or over 0.5), moderate (0.3), weak (0.15), else negligible.
+
+**Sleep analytics:** a 14-day debt ledger against the learned sleep need (shortfall accumulates, surplus repays, debt never below 0); the best bedtime window from 30-minute bedtime bins scored by that morning's HRV % (a bin needs 4 nights); consistency as the SD of bedtime and wake time over 14 days (7+ nights each).
+
+**Recovery kinetics:** after football or a top-quartile HR-load day, the first morning within 7 days whose HRV z-score is back at or over -0.5 against the baseline as of the hard day. Median and range need 3 recovered events; unrecovered events count as censored, never as fast recoveries.
+
+**Predictive check:** score parts recomputed per scored, freshly rated day (`calculateRecovery` against that morning's baselines) and correlated with same-day session quality; needs 20 logged sessions. Report only: changing weights stays an owner decision.
+
+**Advice audit:** the morning decision is now stored on the day record (`decision`, `planned` from `checkinDay`; decision records unchanged). Agreement rules per type: push agrees when quality is at or over 0.6, as-planned 0.5, cap 0.4, reduce when quality is at or over 0.4 or the day stayed easy, recover when no hard session happened. A rate shows from 10 judged mornings of that type.
+
+**Weekly digest** (`weeklyDigest`): up to 5 findings `{title, finding, action}`, only from gated results (debt at or over 3 h, a moderate-or-stronger driver, a helps/hurts tag, a best bedtime window 30+ min from habit, kinetics median at or over 3 days, the predictive winner, an audit type under 60 %, sleep timing SD at or over 45 min). Actions point at the M10 directives: bedtime shifts, coffee and dinner cut-offs, Zone 2 caps, spacing hard days. With no gated finding, the digest lists what is being collected and how far each gate is.
+
+**Tests:** `tests/analysis.test.js` - tag derivation incl. unknown-vs-no, 8/8 gating, Spearman on a perfect sleep-to-HRV series, debt arithmetic, bedtime binning, kinetics on a dip-and-recover series, predictive and audit counts, digest gating both ways. `ENGINE_VERSION` bumped to `2026-12-09-m11`.
+
+---
+
 ## PR order & prompts
 
 | PR | Prompt for Claude Code |

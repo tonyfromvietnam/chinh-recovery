@@ -31,6 +31,7 @@ export * from "./engine/ingest.js";
 export * from "./engine/coach.js";
 export * from "./engine/calendar.js";
 export * from "./engine/directives.js";
+export * from "./engine/analysis.js";
 
 export const SLEEP_TARGET_H = 8;
 export const BASELINE_WINDOW_DAYS = 30;

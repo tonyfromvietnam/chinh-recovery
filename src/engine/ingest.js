@@ -7,7 +7,7 @@ import { shiftKey } from "./util.js";
 import { planDay, upsertDay, applyYesterday, learnProfile } from "../engine.js";
 
 /* Bump when scoring, directions or the plan change, so every stored decision says which rules made it */
-export const ENGINE_VERSION = "2026-12-09-m10.1";
+export const ENGINE_VERSION = "2026-12-09-m11";
 
 /* Example values used until the first real check-in */
 export const DEFAULT_CHECKIN = {
@@ -54,7 +54,8 @@ export function checkinDay({ next, extra = {}, history, today, profile = null, n
     upper: next.upper, lower: next.lower, ankleHip: next.ankleHip, energy: next.energy, score: plan.result.score,
     hrvCount: next.hrvCount, hrvWindow: next.hrvWindow, bedTime: next.bedTime, wakeTime: next.wakeTime,
     ratedOn: next.ratedOn, sleepQualityRatedOn: next.sleepQualityRatedOn,
-    confidence: plan.confidence.level, directives: plan.directives.map((d) => d.id), updatedAt: now, ...extra,
+    confidence: plan.confidence.level, directives: plan.directives.map((d) => d.id),
+    decision: plan.decision?.decision ?? null, planned: plan.planned ?? null, updatedAt: now, ...extra,
   };
   return { plan, entry: Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) };
 }

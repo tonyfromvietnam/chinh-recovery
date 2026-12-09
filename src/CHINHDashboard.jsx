@@ -23,6 +23,7 @@ import { Card, Eyebrow, MiniRing, Checkbox, Chips } from "./components/ui.jsx";
 import BriefCard, { BriefSetupCard } from "./components/BriefCard.jsx";
 import SettingsModal from "./components/SettingsModal.jsx";
 import InsightsCard from "./components/InsightsCard.jsx";
+import AnalysisCard from "./components/AnalysisCard.jsx";
 import HrLoadCard from "./components/HrLoadCard.jsx";
 import TrainingCard from "./components/TrainingCard.jsx";
 import TodayCard from "./components/TodayCard.jsx";
@@ -802,6 +803,13 @@ export default function CHINHDashboard() {
   }, [today]);
 
   const todayDay = useMemo(() => history.find((h) => h.date === today) || null, [history, today]);
+
+  // M11: keep today's max temperature on the day record so the hot-day analysis has data
+  useEffect(() => {
+    if (!weather || !Number.isFinite(weather.maxTempC) || !todayDay) return;
+    const v = Math.round(weather.maxTempC * 10) / 10;
+    if (todayDay.weatherMaxC !== v) setHistory((h) => upsertDay(h, { date: today, weatherMaxC: v }));
+  }, [weather, todayDay, today]);
   // Visitors get the owner's sleep need from the server (it's learned from bed/wake times they never receive)
   const learned = useMemo(() => ({ ...learnProfile(history, today), ...(viewer?.learned || {}) }), [history, today, viewer]);
   const fullProfile = useMemo(() => (profile ? { ...profile, learned } : null), [profile, learned]);
@@ -1220,6 +1228,10 @@ export default function CHINHDashboard() {
         <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <HrLoadCard load={day.load} maxHr={day.maxHr} />
           <InsightsCard history={history} today={today} />
+        </div>
+
+        <div className="mt-4">
+          <AnalysisCard history={history} today={today} />
         </div>
 
         <div className="mt-4">
