@@ -655,6 +655,16 @@ The owner asked CHINH to answer five questions every morning, each with its numb
 
 ---
 
+## M10.1 - Backfilled days get estimated scores (9 Dec 2026)
+
+**Why:** the 9 Dec 2026 BackFill landed raw readings in the cloud (7-day HRV/RHR/sleep trends populated) but `last30` stayed empty except today: imported days were merged with readings only and never scored, so the 30-day pattern and `avg30` had nothing to show.
+
+**Rule:** a past day with HRV, RHR and sleep readings but no score is scored on the two measured parts only - sleep duration (35) and HRV & RHR (35) - rescaled from 70 to 100 and marked `scoreEstimated: true`. Soreness and mental energy stay unknown; nothing is invented. Baselines are computed as of that morning (`computeBaselines` reads earlier days only), the sleep need is today's learned need, and days with fewer than 5 earlier readings stay unscored. Estimated days create no decision record, and they never become the ratings source for carry-over (`carryOverCheckin`, `latestRatings` skip them). `scoreBackfilledDays` runs on BackFill import and once whenever history loads with unscored past days; the cloud push uploads the new scores like any other day change. `ENGINE_VERSION` bumped to `2026-12-09-m10.1`.
+
+**Tests:** `tests/backfill-score.test.js` - worked example (baseline day, 8 h sleep = 80), no future leak, under-5-prior-days and missing-reading days stay unscored, real scores never overwritten, today never estimated, same-array no-op, ratings source skips estimated days, public 30-day pattern fills.
+
+---
+
 ## PR order & prompts
 
 | PR | Prompt for Claude Code |
